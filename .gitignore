@@ -1,0 +1,5 @@
+node_modules/
+server/data/oj.sqlite*
+*.sqlite-wal
+*.sqlite-shm
+__pycache__/

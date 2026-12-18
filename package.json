@@ -1,0 +1,14 @@
+{
+  "name": "it-contest-practice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "資訊科技競賽練習：Blockly / Scratch 積木程式線上練習與評測",
+  "scripts": {
+    "build:problems": "node tools/build_problems.js",
+    "build": "node tools/build_problems.js && node tools/build.js"
+  },
+  "dependencies": {
+    "acorn": "^8.14.0",
+    "blockly": "12.5.1"
+  }
+}
