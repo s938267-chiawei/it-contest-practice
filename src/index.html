@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資訊科技競賽練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!--BLOCKLY_SCRIPTS-->
+<!--CONFIG_SCRIPT-->
+<style>
+:root{
+  --bg:#f5f3ee; --paper:#fffdf8; --ink:#1f2430; --ink2:#5b6170; --line:#e4dfd3; --line2:#d6cfbf;
+  --pri:#2f5bd3; --pri-d:#2347a8; --pri-l:#e7edfc;
+  --l1:#2e9e6a; --l1-l:#e3f4ea; --l2:#2f7fd1; --l2-l:#e2eefa; --l3:#e08a1e; --l3-l:#fcefdc; --l4:#c8414b; --l4-l:#f9e3e4; --l5:#7a4fc9; --l5-l:#efe8fb;
+  --ok:#2e9e6a; --bad:#c8414b; --warn:#e08a1e;
+  --r:12px; --sh:0 1px 2px rgba(30,30,40,.06),0 4px 14px rgba(30,30,40,.06);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri)}
+.hidden{display:none!important}
+
+/* header */
+header.top{height:58px;display:flex;align-items:center;gap:18px;padding:0 20px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:.5px;white-space:nowrap;cursor:pointer}
+.brand .logo{width:30px;height:30px;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.brand .logo i{border-radius:4px}
+.brand .logo i:nth-child(1){background:#f2b134}.brand .logo i:nth-child(2){background:#4fb37f}
+.brand .logo i:nth-child(3){background:#5b8cf0}.brand .logo i:nth-child(4){background:#e8636c}
+nav.menu{display:flex;gap:4px;flex:1;overflow-x:auto}
+nav.menu a{color:#cfd3dc;text-decoration:none;padding:6px 12px;border-radius:8px;white-space:nowrap;font-size:14px}
+nav.menu a:hover{background:#2c3242;color:#fff}
+nav.menu a.on{background:#fff;color:var(--ink);font-weight:700}
+.who{display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.who .role{font-size:12px;padding:2px 8px;border-radius:99px;background:#3a4155}
+.demo-tag{font-size:12px;background:#f2b134;color:#222;padding:2px 8px;border-radius:99px;font-weight:700}
+
+main{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+main.full{max-width:none;padding:0}
+h1{font-size:26px;margin:0 0 6px;font-weight:900}
+h2{font-size:19px;margin:0 0 12px}
+.sub{color:var(--ink2);margin:0 0 20px}
+
+/* buttons */
+.btn{border:1px solid var(--line2);background:#fff;padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:.12s}
+.btn:hover{border-color:var(--ink2)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:var(--pri-d)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.ok:hover{filter:brightness(.93)}
+.btn.danger{color:var(--bad);border-color:#efc4c7}.btn.danger:hover{background:var(--l4-l)}
+.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:#0000000a}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-light{background:#2c3242;color:#fff;border:0;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+.btn-light:hover{background:#3a4155}
+
+/* cards/forms */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh)}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+label.f{display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px;font-weight:500}
+.inp{width:100%;border:1px solid var(--line2);border-radius:9px;padding:8px 11px;background:#fff;outline:none}
+.inp:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-l)}
+textarea.inp{font-family:var(--mono);font-size:13px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.muted{color:var(--ink2)}
+.small{font-size:13px}
+
+/* level chips */
+.lv{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.lv1{background:var(--l1-l);color:var(--l1)}.lv2{background:var(--l2-l);color:var(--l2)}
+.lv3{background:var(--l3-l);color:var(--l3)}.lv4{background:var(--l4-l);color:var(--l4)}.lv5{background:var(--l5-l);color:var(--l5)}
+.tag-c{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:#fff1c9;color:#8a6200;white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;font-family:var(--mono)}
+.b-AC{background:var(--l1-l);color:var(--ok)}.b-WA{background:var(--l4-l);color:var(--bad)}
+.b-TLE,.b-RE{background:var(--l3-l);color:var(--warn)}
+
+/* stats */
+.kpi .n{font-size:30px;font-weight:900;line-height:1.1}
+.kpi .t{font-size:13px;color:var(--ink2)}
+.bar{height:8px;border-radius:99px;background:#ece7db;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px}
+
+/* tables */
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+table.tbl{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th{background:#f0ece2;text-align:left;font-weight:700;padding:9px 12px;white-space:nowrap;position:sticky;top:0;z-index:1;font-size:13px;color:#454b59}
+.tbl td{padding:8px 12px;border-top:1px solid var(--line);white-space:nowrap}
+.tbl tr:hover td{background:#faf7ef}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* matrix */
+.mx th.p{writing-mode:vertical-rl;padding:8px 4px;font-weight:500;font-size:12px;min-width:30px;max-height:150px}
+.mx td.c{text-align:center;padding:4px;min-width:30px;font-size:13px;font-weight:700}
+.mx td.ac{background:#d5efe0;color:var(--ok)}
+.mx td.tr{background:#fbe6c8;color:#a35d07}
+.mx td.name{position:sticky;left:0;background:var(--paper);z-index:1}
+
+/* problem list */
+.lv-section{margin-bottom:28px}
+.lv-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.lv-head h2{margin:0}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pcard{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:center;transition:.12s;box-shadow:var(--sh)}
+.pcard:hover{transform:translateY(-2px);border-color:var(--line2)}
+.pcard .st{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;flex:none;background:#efeadf;color:#a39c8b;font-size:15px}
+.pcard.ac .st{background:var(--ok);color:#fff}
+.pcard.tr .st{background:#fbe6c8;color:#a35d07}
+.pcard .tt{font-weight:700}
+.pcard .meta{font-size:12px;color:var(--ink2)}
+
+/* practice */
+.prac{display:grid;grid-template-columns:minmax(320px,400px) 1fr;height:calc(100vh - 58px)}
+.prac .left{border-right:1px solid var(--line);background:var(--paper);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 10px;flex:none}
+.tabs button{border:0;background:none;padding:11px 12px;cursor:pointer;color:var(--ink2);border-bottom:2px solid transparent;font-weight:500}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--pri);font-weight:700}
+.left .body{overflow:auto;padding:18px 20px;flex:1}
+.desc h3{font-size:14px;margin:16px 0 4px;color:#454b59}
+.desc p{margin:0 0 6px}
+.sample{border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+.sample .hd{display:flex;justify-content:space-between;align-items:center;background:#f0ece2;padding:4px 10px;font-size:12px;font-weight:700;color:#454b59}
+.sample .io{display:grid;grid-template-columns:1fr 1fr}
+.sample pre{margin:0;padding:8px 10px;font-family:var(--mono);font-size:13px;white-space:pre-wrap;word-break:break-all}
+.sample pre+pre{border-left:1px solid var(--line)}
+.sample .lab{font-size:11px;color:var(--ink2);padding:4px 10px 0}
+details.hint{background:#fff8e6;border:1px solid #f2dfa8;border-radius:10px;padding:8px 12px;margin-top:14px}
+details.hint summary{cursor:pointer;font-weight:700;color:#8a6200}
+.prac .right{display:flex;flex-direction:column;min-width:0;min-height:0}
+.toolbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--paper);flex-wrap:wrap}
+.toolbar .ttl{font-weight:700;margin-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px}
+#blocklyDiv{flex:1;min-height:200px;position:relative}
+.console{height:200px;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:#1d2130;flex:none}
+.console>div{display:flex;flex-direction:column;min-height:0}
+.console>div+div{border-left:1px solid #343a4d}
+.console .ch{font-size:12px;color:#aab0c0;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;background:#252a3b}
+.console textarea,.console pre{flex:1;margin:0;background:transparent;border:0;color:#e9ecf3;font-family:var(--mono);font-size:13px;padding:8px 10px;resize:none;outline:none;overflow:auto;white-space:pre-wrap}
+.console pre.err{color:#ff9aa0}
+.codeview{position:absolute;right:12px;top:12px;width:min(420px,45%);max-height:70%;overflow:auto;background:#1d2130;color:#e9ecf3;border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:12px;z-index:5;white-space:pre;box-shadow:0 8px 30px #0004}
+.res-head{border-radius:12px;padding:14px 16px;margin-bottom:12px;color:#fff}
+.res-head.ok{background:var(--ok)}.res-head.bad{background:var(--bad)}
+.res-head .big{font-size:22px;font-weight:900}
+.tcase{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden;font-size:13px}
+.tcase .th{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f7f4ec}
+.tcase pre{margin:0;padding:6px 10px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;background:#fff;border-top:1px solid var(--line)}
+
+/* login */
+.login-wrap{min-height:calc(100vh - 58px);display:grid;place-items:center;padding:20px}
+.login-card{width:min(420px,100%)}
+.login-hero{text-align:center;margin-bottom:20px}
+.login-hero .blocks{display:flex;justify-content:center;gap:6px;margin-bottom:14px}
+.login-hero .blocks i{width:22px;height:22px;border-radius:6px;display:block}
+.seg{display:flex;background:#efeadf;border-radius:10px;padding:3px;margin-bottom:6px}
+.seg button{flex:1;white-space:nowrap;border:0;background:none;padding:7px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:var(--sh)}
+.demo-box{background:#fff8e6;border:1px solid #f2dfa8;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
+
+/* modal / toast */
+.modal-bg{position:fixed;inset:0;background:#1f243080;z-index:100;display:grid;place-items:center;padding:20px}
+.modal{background:var(--paper);border-radius:14px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0005}
+.modal.wide{width:min(1000px,100%)}
+.modal .mh{padding:16px 20px;border-bottom:1px solid var(--line);font-weight:900;font-size:17px;display:flex;align-items:center}
+.modal .mb{padding:16px 20px}
+.modal .mf{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+#toast div{background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;box-shadow:0 6px 20px #0003;font-size:14px}
+.viewer{height:420px;border:1px solid var(--line);border-radius:10px}
+
+.act-chart{display:flex;align-items:flex-end;gap:4px;height:90px;padding-top:6px}
+.act-chart div{flex:1;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.act-chart div.zero{background:#e4dfd3}
+.act-labels{display:flex;gap:4px;font-size:10px;color:var(--ink2)}
+.act-labels span{flex:1;text-align:center}
+.empty{padding:30px;text-align:center;color:var(--ink2)}
+.test-ed{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:#fff}
+
+@media (max-width:860px){
+  .prac{grid-template-columns:1fr;height:auto}
+  .prac .left{max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .prac .right{height:85vh}
+  .who .nm{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand" onclick="go(homeRoute())"><span class="logo"><i></i><i></i><i></i><i></i></span><span>資訊科技競賽練習</span></div>
+  <nav class="menu" id="menu"></nav>
+  <div class="who" id="who"></div>
+</header>
+<main id="main"></main>
+<div id="toast"></div>
+
+<script>/*__BLOCKS__*/</script>
+<script>
+'use strict';
+/* =========================================================
+   題庫（內建預設題目，教師可在「題目管理」新增或修改）
+   ========================================================= */
+const DEFAULT_PROBLEMS = /*__PROBLEMS__*/[];
+const LEVELS = {1:{name:'入門',desc:'輸入、輸出與運算'},2:{name:'基礎',desc:'條件判斷 if / else'},3:{name:'進階',desc:'迴圈控制'},4:{name:'挑戰',desc:'字串與清單應用'},5:{name:'高手',desc:'演算法綜合'}};
+const LV = [1,2,3,4,5];
+const LV_COLOR = {1:'var(--l1)',2:'var(--l2)',3:'var(--l3)',4:'var(--l4)',5:'var(--l5)'};
+const tagChip = (p) => p.tag==='contest' ? '<span class="tag-c" title="參考歷屆資訊科技競賽題型">🏆 競賽題型</span>' : '';
+const STATUS_TEXT = {AC:'通過',WA:'答案錯誤',TLE:'執行超時',RE:'執行錯誤'};
+
+/* ---------- 小工具 ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lvChip = (l) => `<span class="lv lv${l}">${'★'.repeat(l)} ${LEVELS[l]?.name||''}</span>`;
+const badge = (s) => `<span class="badge b-${s}">${s}</span>`;
+function fmtTime(t){ if(!t) return '—'; const d=new Date(t.replace? t.replace(' ','T') : t); if(isNaN(d)) return t; const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function toast(msg){ const d=document.createElement('div'); d.textContent=msg; $('#toast').appendChild(d); setTimeout(()=>d.remove(),2600); }
+function nowStr(){ return new Date().toISOString(); }
+
+function modal({title, body, wide=false, buttons=[{text:'關閉'}], onOpen}){
+  return new Promise(resolve=>{
+    const bg=document.createElement('div'); bg.className='modal-bg';
+    bg.innerHTML=`<div class="modal ${wide?'wide':''}"><div class="mh">${esc(title)}</div><div class="mb">${body}</div><div class="mf"></div></div>`;
+    const mf=$('.mf',bg);
+    const close=(v)=>{ bg.remove(); resolve(v); };
+    buttons.forEach(b=>{ const btn=document.createElement('button'); btn.className='btn '+(b.cls||''); btn.textContent=b.text;
+      btn.onclick=async()=>{ if(b.action){ const r=await b.action(bg); if(r===false) return; close(r===undefined?b.value:r);} else close(b.value); }; mf.appendChild(btn); });
+    bg.addEventListener('mousedown',e=>{ if(e.target===bg) close(undefined); });
+    document.body.appendChild(bg); onOpen && onOpen(bg);
+  });
+}
+const confirmBox = (title, text, okText='確定', danger=false) => modal({title, body:`<p style="margin:0">${text}</p>`, buttons:[{text:'取消',value:false},{text:okText,cls:danger?'danger':'pri',value:true}]});
+
+/* =========================================================
+   資料存取層：有 api.php 時使用伺服器，否則資料存在瀏覽器中
+   ========================================================= */
+class ServerAPI{
+  constructor(){ this.mode='server'; }
+  async call(action, data={}){
+    const r = await fetch('api.php?action='+encodeURIComponent(action), {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    let j; try{ j=await r.json(); }catch(e){ throw new Error('伺服器回應格式錯誤'); }
+    if(!j.ok) throw new Error(j.error||'發生錯誤');
+    return j.data;
+  }
+  me(){ return this.call('me'); }
+  login(username,password){ return this.call('login',{username,password}); }
+  logout(){ return this.call('logout'); }
+  changePassword(old_password,new_password){ return this.call('change_password',{old_password,new_password}); }
+  listProblems(){ return this.call('problems'); }
+  saveProblem(p){ return this.call('problem_save',p); }
+  deleteProblem(id){ return this.call('problem_delete',{id}); }
+  getDraft(problem_id){ return this.call('draft_get',{problem_id}); }
+  saveDraft(problem_id,workspace){ return this.call('draft_save',{problem_id,workspace}); }
+  submit(s){ return this.call('submit',s); }
+  submissions(user_id){ return this.call('submissions',{user_id}); }
+  getSubmission(id){ return this.call('submission_get',{id}); }
+  summary(){ return this.call('summary'); }
+  listStudents(){ return this.call('students'); }
+  createStudents(rows){ return this.call('students_create',{rows}); }
+  updateStudent(s){ return this.call('student_update',s); }
+  deleteStudent(id){ return this.call('student_delete',{id}); }
+  getSolution(problem_id){ return this.call('solution_get',{problem_id}); }
+  saveSolution(problem_id,solution){ return this.call('solution_save',{problem_id,solution}); }
+  solutionViews(user_id){ return this.call('solution_views',{user_id}); }
+  getSettings(){ return this.call('settings_get'); }
+  importDefaults(){ return this.call('problems_import_defaults'); }
+  saveSettings(st){ return this.call('settings_save',st); }
+}
+
+/* Supabase 後台：所有操作都呼叫資料庫函式 oj_api（見 supabase/setup.sql） */
+class SupabaseAPI extends ServerAPI{
+  constructor(cfg){ super(); this.mode='supabase'; this.url=cfg.supabaseUrl.replace(/\/+$/,''); this.key=cfg.supabaseAnonKey; }
+  get token(){ try{ return localStorage.getItem('oj_token')||''; }catch(e){ return this._t||''; } }
+  set token(v){ this._t=v; try{ if(v) localStorage.setItem('oj_token',v); else localStorage.removeItem('oj_token'); }catch(e){} }
+  async call(action, data={}){
+    let r;
+    try{ r=await fetch(this.url+'/rest/v1/rpc/oj_api',{method:'POST',headers:{'Content-Type':'application/json',apikey:this.key,Authorization:'Bearer '+this.key},
+      body:JSON.stringify({p_action:action,p_token:this.token||null,p_data:data})}); }
+    catch(e){ throw new Error('無法連線到後台，請檢查網路'); }
+    let j; try{ j=await r.json(); }catch(e){ throw new Error('後台回應格式錯誤'); }
+    if(!r.ok) throw new Error(j&&j.message?('後台錯誤：'+j.message):'後台錯誤（'+r.status+'）');
+    if(!j.ok) throw new Error(j.error||'發生錯誤');
+    return j.data;
+  }
+  async login(username,password){ const u=await this.call('login',{username,password}); this.token=u.token; delete u.token; return u; }
+  async logout(){ try{ await this.call('logout'); }catch(e){} this.token=''; }
+  async me(){ if(!this.token) return null; const u=await this.call('me'); if(!u) this.token=''; return u; }
+  async importDefaults(){
+    let list=DEFAULT_PROBLEMS;
+    if(!list.length){ list=await fetch('problems.json').then(r=>r.json()); }
+    let added=0, solutions=0;
+    for(let i=0;i<list.length;i+=15){ const r=await this.call('problems_import',{list:list.slice(i,i+15)}); added+=r.added; solutions+=r.solutions; }
+    return {added,solutions};
+  }
+}
+
+class LocalAPI{
+  constructor(){ this.mode='demo'; this.KEY='bboj_demo_v5'; this.mem=null; this.load(); }
+  load(){
+    let d=null; try{ d=JSON.parse(localStorage.getItem(this.KEY)); }catch(e){}
+    if(!d||!d.users){ d=this.seed(); }
+    this.d=d; this.save();
+  }
+  save(){ try{ localStorage.setItem(this.KEY, JSON.stringify(this.d)); }catch(e){ /* 儲存空間不可用時只保留在記憶體 */ } }
+  seed(){
+    const d={seq:{user:1,sub:1,prob:1}, users:[], problems:[], subs:[], drafts:{}, session:null, settings:{solution_mode:'always'}, solviews:[]};
+    const addU=(username,password,name,role,class_name='')=>{ const u={id:d.seq.user++,username,password,name,role,class_name,created_at:nowStr()}; d.users.push(u); return u; };
+    addU('teacher','teacher123','許老師','teacher');
+    DEFAULT_PROBLEMS.forEach(p=>{ d.problems.push({...JSON.parse(JSON.stringify(p))}); d.seq.prob=Math.max(d.seq.prob,p.id+1); });
+    return d;
+  }
+  async me(){ const u=this.d.users.find(u=>u.id===this.d.session); return u?this.pub(u):null; }
+  pub(u){ const {password,...r}=u; return {...r, must_change: u.role==='teacher' && password==='teacher123'}; }
+  async login(username,password){ const u=this.d.users.find(u=>u.username===username.trim()); if(!u||u.password!==password) throw new Error('帳號或密碼錯誤'); this.d.session=u.id; this.save(); return this.pub(u); }
+  async logout(){ this.d.session=null; this.save(); }
+  cur(){ const u=this.d.users.find(u=>u.id===this.d.session); if(!u) throw new Error('請先登入'); return u; }
+  teacher(){ const u=this.cur(); if(u.role!=='teacher') throw new Error('權限不足'); return u; }
+  async changePassword(o,n){ const u=this.cur(); if(u.password!==o) throw new Error('舊密碼不正確'); if(String(n).length<4) throw new Error('新密碼至少 4 個字元'); u.password=n; this.save(); }
+  async listProblems(){ const u=this.d.users.find(u=>u.id===this.d.session);
+    return this.d.problems.map(p=>{ const {solution,...r}=JSON.parse(JSON.stringify(p)); r.has_solution=!!solution; if(!u) r.tests=r.tests.filter(t=>t.sample); return r; }); }
+  async getSolution(pid){ const u=this.cur(); const p=this.d.problems.find(x=>x.id===pid); if(!p||!p.solution) throw new Error('這一題沒有解答');
+    if(u.role!=='teacher'){ const m=this.d.settings.solution_mode; if(m==='off') throw new Error('老師目前沒有開放一鍵解答');
+      if(m==='after_ac'&&!this.d.subs.some(s=>s.user_id===u.id&&s.problem_id===pid&&s.status==='AC')) throw new Error('通過這一題之後才能看解答');
+      this.d.solviews.push({user_id:u.id,problem_id:pid,created_at:nowStr()}); this.save(); }
+    return p.solution; }
+  async saveSolution(pid,sol){ this.teacher(); const p=this.d.problems.find(x=>x.id===pid); if(!p) throw new Error('找不到題目'); p.solution=sol; this.save(); }
+  async solutionViews(uid){ this.teacher(); return this.d.solviews.filter(v=>v.user_id===uid).slice().reverse(); }
+  async getSettings(){ return {...this.d.settings}; }
+  async importDefaults(){ this.teacher(); let added=0, solutions=0;
+    DEFAULT_PROBLEMS.forEach(q=>{ const ex=this.d.problems.find(p=>p.title===q.title);
+      if(!ex){ const n={...JSON.parse(JSON.stringify(q)),id:this.d.seq.prob++}; this.d.problems.push(n); added++; }
+      else if(!ex.solution&&q.solution){ ex.solution=q.solution; solutions++; } });
+    this.save(); return {added,solutions}; }
+  async saveSettings(st){ this.teacher(); Object.assign(this.d.settings,st); this.save(); }
+  async saveProblem(p){ this.teacher(); delete p.has_solution; if(p.id){ const i=this.d.problems.findIndex(x=>x.id===p.id); if(i<0) throw new Error('找不到題目'); this.d.problems[i]={...this.d.problems[i],...p}; } else { p.id=this.d.seq.prob++; this.d.problems.push(p);} this.save(); return {id:p.id}; }
+  async deleteProblem(id){ this.teacher(); this.d.problems=this.d.problems.filter(p=>p.id!==id); this.d.subs=this.d.subs.filter(s=>s.problem_id!==id); this.save(); }
+  async getDraft(pid){ const u=this.cur(); return this.d.drafts[u.id+':'+pid]||null; }
+  async saveDraft(pid,ws){ const u=this.cur(); this.d.drafts[u.id+':'+pid]=ws; this.save(); }
+  async submit(s){ const u=this.cur(); const r={id:this.d.seq.sub++,user_id:u.id,problem_id:s.problem_id,workspace:s.workspace,code:s.code,passed:s.passed,total:s.total,status:s.status,blocks:s.blocks||0,created_at:nowStr()}; this.d.subs.push(r); this.save(); return {id:r.id}; }
+  async submissions(user_id){ const u=this.cur(); const uid=(u.role==='teacher'&&user_id)?user_id:u.id; return this.d.subs.filter(s=>s.user_id===uid).map(({workspace,code,...r})=>r).sort((a,b)=>b.created_at.localeCompare(a.created_at)); }
+  async getSubmission(id){ const u=this.cur(); const s=this.d.subs.find(s=>s.id===id); if(!s||(u.role!=='teacher'&&s.user_id!==u.id)) throw new Error('找不到紀錄'); return s; }
+  async summary(){ this.teacher(); const students=this.d.users.filter(u=>u.role==='student').map(u=>this.pub(u)); return {students, rows:this.d.subs.map(({workspace,code,...r})=>r)}; }
+  async listStudents(){ this.teacher(); return this.d.users.filter(u=>u.role==='student').map(u=>this.pub(u)); }
+  async createStudents(rows){ this.teacher(); const errs=[]; let n=0;
+    rows.forEach((r,i)=>{ const un=(r.username||'').trim(); if(!/^[A-Za-z0-9_.-]{2,30}$/.test(un)){ errs.push(`第 ${i+1} 筆：帳號格式不正確`); return; }
+      if(this.d.users.some(u=>u.username===un)){ errs.push(`第 ${i+1} 筆：帳號 ${un} 已存在`); return; }
+      if(String(r.password||'').length<4){ errs.push(`第 ${i+1} 筆：密碼至少 4 個字元`); return; }
+      this.d.users.push({id:this.d.seq.user++,username:un,password:String(r.password),name:(r.name||un).trim(),role:'student',class_name:(r.class_name||'').trim(),created_at:nowStr()}); n++; });
+    this.save(); return {created:n, errors:errs}; }
+  async updateStudent(s){ this.teacher(); const u=this.d.users.find(u=>u.id===s.id&&u.role==='student'); if(!u) throw new Error('找不到學生'); if(s.name!==undefined) u.name=s.name; if(s.class_name!==undefined) u.class_name=s.class_name; if(s.password){ if(s.password.length<4) throw new Error('密碼至少 4 個字元'); u.password=s.password; } this.save(); }
+  async deleteStudent(id){ this.teacher(); this.d.users=this.d.users.filter(u=>!(u.id===id&&u.role==='student')); this.d.subs=this.d.subs.filter(s=>s.user_id!==id); this.save(); }
+}
+
+let API=null, ME=null, PROBLEMS=[], SETTINGS={solution_mode:'always'};
+async function detectAPI(){
+  const cfg=window.OJ_CONFIG;
+  if(cfg&&cfg.supabaseUrl&&cfg.supabaseAnonKey&&!/YOUR|請填|貼上/.test(cfg.supabaseUrl+cfg.supabaseAnonKey)) return new SupabaseAPI(cfg);
+  try{
+    const r=await fetch('api.php?action=ping',{credentials:'same-origin'});
+    const j=await r.json();
+    if(j&&j.ok&&j.data&&j.data.app==='bboj') return new ServerAPI();
+  }catch(e){}
+  if(!DEFAULT_PROBLEMS.length){ try{ const l=await fetch('problems.json').then(r=>r.json()); DEFAULT_PROBLEMS.push(...l); }catch(e){} }
+  return new LocalAPI();
+}
+
+/* =========================================================
+   Blockly：自訂積木與程式產生器
+   ========================================================= */
+const BLOCKLY_MEDIA = (document.querySelector('script[src*="blockly_compressed"]')?.src||'').replace(/blockly_compressed\.js.*$/,'media/');
+let blocklyReady=false;
+let OJ_THEMES={}, MSG_ORIG={};
+let OJ_MODE=(()=>{ try{ return localStorage.getItem('oj_mode')||'blockly'; }catch(e){ return 'blockly'; } })();
+const MSG_SCRATCH_STD={CONTROLS_REPEAT_TITLE:'重複 %1 次',CONTROLS_REPEAT_INPUT_DO:'',CONTROLS_FOR_INPUT_DO:'',CONTROLS_FOREACH_INPUT_DO:'',CONTROLS_WHILEUNTIL_INPUT_DO:'',
+  CONTROLS_IF_MSG_THEN:'那麼',CONTROLS_IF_MSG_ELSEIF:'否則如果',VARIABLES_SET:'變數 %1 設為 %2',MATH_CHANGE_TITLE:'變數 %1 改變 %2',
+  CONTROLS_FOR_TITLE:'計數 %1 從 %2 到 %3 每次 %4',CONTROLS_FOREACH_TITLE:'對清單 %2 的每一項 %1',CONTROLS_FLOW_STATEMENTS_OPERATOR_BREAK:'停止這個迴圈',
+  LISTS_LENGTH_TITLE:'%1 的項目數量',TEXT_LENGTH_TITLE:'%1 的長度',TEXT_JOIN_TITLE_CREATEWITH:'字串組合'};
+function setupBlockly(){
+  if(blocklyReady||!window.Blockly) return; blocklyReady=true;
+  installBlocks(Blockly, javascript.javascriptGenerator, javascript.Order);
+  const st=(c)=>({colourPrimary:c});
+  OJ_THEMES.blockly=Blockly.Theme.defineTheme('oj_blockly',{base:Blockly.Themes.Classic,
+    blockStyles:{io_blocks:st('#c1622f'),io_out_blocks:st('#c1622f'),hat_blocks:st('#c1622f'),if_blocks:st('#5b80a5')},
+    categoryStyles:{io_category:{colour:'#c1622f'}}});
+  OJ_THEMES.scratch=Blockly.Theme.defineTheme('oj_scratch',{base:Blockly.Themes.Classic,
+    blockStyles:{logic_blocks:st('#59C059'),if_blocks:st('#FFAB19'),loop_blocks:st('#FFAB19'),math_blocks:st('#59C059'),text_blocks:st('#59C059'),
+      list_blocks:st('#FF661A'),variable_blocks:st('#FF8C1A'),variable_dynamic_blocks:st('#FF8C1A'),procedure_blocks:st('#FF6680'),
+      io_blocks:st('#5CB1D6'),io_out_blocks:st('#9966FF'),hat_blocks:st('#FFBF00')},
+    categoryStyles:{event_category:{colour:'#FFBF00'},sensing_category:{colour:'#5CB1D6'},looks_category:{colour:'#9966FF'},control_category:{colour:'#FFAB19'},
+      operator_category:{colour:'#59C059'},variable_category:{colour:'#FF8C1A'},list_category:{colour:'#FF661A'},procedure_category:{colour:'#FF6680'}},
+    componentStyles:{workspaceBackgroundColour:'#F9F9F9',toolboxBackgroundColour:'#ffffff',toolboxForegroundColour:'#575E75',flyoutBackgroundColour:'#F2F2F2'}});
+  const ifInit=Blockly.Blocks['controls_if'].init; Blockly.Blocks['controls_if'].init=function(){ ifInit.call(this); this.setStyle('if_blocks'); };
+  applyModeMsg();
+}
+function applyModeMsg(){
+  const set=OJ_MODE==='scratch'?Object.assign({},MSG_SCRATCH_STD,OJ_MSG_SCRATCH):OJ_MSG_BLOCKLY;
+  for(const k in MSG_ORIG) Blockly.Msg[k]=MSG_ORIG[k];
+  for(const k in set){ if(!(k in MSG_ORIG)) MSG_ORIG[k]=Blockly.Msg[k]; Blockly.Msg[k]=set[k]; }
+}
+function setMode(m){ OJ_MODE=m; try{ localStorage.setItem('oj_mode',m); }catch(e){} if(blocklyReady) applyModeMsg(); }
+function injectOpts(extra){ return Object.assign({media:BLOCKLY_MEDIA,sounds:false,renderer:'zelos',theme:OJ_MODE==='scratch'?OJ_THEMES.scratch:OJ_THEMES.blockly},extra); }
+function scrollToTop(ws){ try{ const b=ws.getTopBlocks(true)[0]; if(!b) return; const xy=b.getRelativeToSurfaceXY();
+  if(ws.scrollBoundsIntoView) ws.scrollBoundsIntoView(new Blockly.utils.Rect(xy.y-20, xy.y+150, xy.x-20, xy.x+250)); else ws.scrollCenter(); }catch(e){ ws.scrollCenter(); } }
+function loadSolutionJSON(text,ws){ const o=typeof text==='string'?JSON.parse(text):text; const ex=o.explain; delete o.explain; Blockly.serialization.workspaces.load(o,ws); return ex; }
+const num=(n)=>({shadow:{type:'math_number',fields:{NUM:n}}});
+const TOOLBOX={kind:'categoryToolbox',contents:[
+  {kind:'category',name:'輸入輸出',categorystyle:'io_category',contents:[
+    {kind:'block',type:'io_read_number'},{kind:'block',type:'io_read_line'},{kind:'block',type:'io_read_list'},
+    {kind:'block',type:'io_print',inputs:{TEXT:{shadow:{type:'text',fields:{TEXT:'你好'}}}}},
+    {kind:'block',type:'io_print_inline',inputs:{TEXT:{shadow:{type:'text',fields:{TEXT:' '}}}}}]},
+  {kind:'category',name:'邏輯',categorystyle:'logic_category',contents:[
+    {kind:'block',type:'controls_if'},{kind:'block',type:'controls_if',extraState:{hasElse:true}},
+    {kind:'block',type:'logic_compare'},{kind:'block',type:'logic_operation'},{kind:'block',type:'logic_negate'},{kind:'block',type:'logic_boolean'}]},
+  {kind:'category',name:'迴圈',categorystyle:'loop_category',contents:[
+    {kind:'block',type:'controls_repeat_ext',inputs:{TIMES:num(10)}},{kind:'block',type:'controls_whileUntil'},
+    {kind:'block',type:'controls_for',inputs:{FROM:num(1),TO:num(10),BY:num(1)}},{kind:'block',type:'controls_forEach'},{kind:'block',type:'controls_flow_statements'}]},
+  {kind:'category',name:'數學',categorystyle:'math_category',contents:[
+    {kind:'block',type:'math_number',fields:{NUM:0}},
+    {kind:'block',type:'math_arithmetic',inputs:{A:num(1),B:num(1)}},
+    {kind:'block',type:'math_int_div',inputs:{A:num(7),B:num(2)}},
+    {kind:'block',type:'math_modulo',inputs:{DIVIDEND:num(7),DIVISOR:num(2)}},
+    {kind:'block',type:'to_number',inputs:{VALUE:{shadow:{type:'text',fields:{TEXT:'7'}}}}},{kind:'block',type:'math_to_fixed',inputs:{NUM:num(3.14159),DIGITS:num(2)}},
+    {kind:'block',type:'math_single'},{kind:'block',type:'math_round'},{kind:'block',type:'math_number_property'},
+    {kind:'block',type:'math_on_list'},{kind:'block',type:'math_random_int',inputs:{FROM:num(1),TO:num(100)}}]},
+  {kind:'category',name:'文字',categorystyle:'text_category',contents:[
+    {kind:'block',type:'text'},{kind:'block',type:'text_join'},{kind:'block',type:'text_append'},{kind:'block',type:'text_length'},
+    {kind:'block',type:'text_isEmpty'},{kind:'block',type:'text_indexOf'},{kind:'block',type:'text_charAt'},{kind:'block',type:'text_getSubstring'},{kind:'block',type:'text_trim'}]},
+  {kind:'category',name:'清單',categorystyle:'list_category',contents:[
+    {kind:'block',type:'lists_create_with',extraState:{itemCount:0}},{kind:'block',type:'lists_create_with'},{kind:'block',type:'lists_repeat',inputs:{NUM:num(5)}},
+    {kind:'block',type:'lists_length'},{kind:'block',type:'lists_isEmpty'},{kind:'block',type:'lists_indexOf'},{kind:'block',type:'lists_getIndex'},
+    {kind:'block',type:'lists_setIndex'},{kind:'block',type:'lists_getSublist'},{kind:'block',type:'lists_split'},{kind:'block',type:'lists_sort'}]},
+  {kind:'sep'},
+  {kind:'category',name:'變數',categorystyle:'variable_category',custom:'VARIABLE'},
+  {kind:'category',name:'函式',categorystyle:'procedure_category',custom:'PROCEDURE'},
+]};
+
+const TOOLBOX_SCRATCH={kind:'categoryToolbox',contents:[
+  {kind:'category',name:'事件',categorystyle:'event_category',contents:[{kind:'block',type:'sc_when_flag'}]},
+  {kind:'category',name:'偵測',categorystyle:'sensing_category',contents:[{kind:'block',type:'sc_ask'},{kind:'block',type:'sc_answer'},
+    {kind:'block',type:'io_read_number'},{kind:'block',type:'io_read_line'},{kind:'block',type:'io_read_list'}]},
+  {kind:'category',name:'外觀',categorystyle:'looks_category',contents:[
+    {kind:'block',type:'io_print',inputs:{TEXT:{shadow:{type:'text',fields:{TEXT:'你好'}}}}},
+    {kind:'block',type:'io_print_inline',inputs:{TEXT:{shadow:{type:'text',fields:{TEXT:' '}}}}}]},
+  {kind:'category',name:'控制',categorystyle:'control_category',contents:[
+    {kind:'block',type:'controls_repeat_ext',inputs:{TIMES:num(10)}},{kind:'block',type:'controls_whileUntil',fields:{MODE:'UNTIL'}},{kind:'block',type:'controls_whileUntil'},
+    {kind:'block',type:'controls_if'},{kind:'block',type:'controls_if',extraState:{hasElse:true}},
+    {kind:'block',type:'controls_for',inputs:{FROM:num(1),TO:num(10),BY:num(1)}},{kind:'block',type:'controls_forEach'},{kind:'block',type:'controls_flow_statements'}]},
+  {kind:'category',name:'運算',categorystyle:'operator_category',contents:[
+    {kind:'block',type:'math_arithmetic',fields:{OP:'ADD'},inputs:{A:num(1),B:num(1)}},{kind:'block',type:'math_arithmetic',fields:{OP:'MINUS'},inputs:{A:num(1),B:num(1)}},
+    {kind:'block',type:'math_arithmetic',fields:{OP:'MULTIPLY'},inputs:{A:num(1),B:num(1)}},{kind:'block',type:'math_arithmetic',fields:{OP:'DIVIDE'},inputs:{A:num(1),B:num(1)}},
+    {kind:'block',type:'math_int_div',inputs:{A:num(7),B:num(2)}},{kind:'block',type:'math_modulo',inputs:{DIVIDEND:num(7),DIVISOR:num(2)}},
+    {kind:'block',type:'math_random_int',inputs:{FROM:num(1),TO:num(10)}},
+    {kind:'block',type:'logic_compare',fields:{OP:'GT'}},{kind:'block',type:'logic_compare',fields:{OP:'LT'}},{kind:'block',type:'logic_compare',fields:{OP:'EQ'}},
+    {kind:'block',type:'logic_operation',fields:{OP:'AND'}},{kind:'block',type:'logic_operation',fields:{OP:'OR'}},{kind:'block',type:'logic_negate'},
+    {kind:'block',type:'text_join'},{kind:'block',type:'text_charAt'},{kind:'block',type:'text_length'},{kind:'block',type:'text_indexOf'},
+    {kind:'block',type:'math_round'},{kind:'block',type:'math_single'},{kind:'block',type:'to_number',inputs:{VALUE:{shadow:{type:'text',fields:{TEXT:'7'}}}}},
+    {kind:'block',type:'math_to_fixed',inputs:{NUM:num(3.14159),DIGITS:num(2)}},{kind:'block',type:'math_number',fields:{NUM:0}},{kind:'block',type:'text'}]},
+  {kind:'category',name:'變數',categorystyle:'variable_category',custom:'VARIABLE'},
+  {kind:'category',name:'清單',categorystyle:'list_category',contents:[
+    {kind:'block',type:'lists_create_with',extraState:{itemCount:0}},{kind:'block',type:'lists_create_with'},{kind:'block',type:'lists_repeat',inputs:{NUM:num(5)}},
+    {kind:'block',type:'lists_setIndex',extraState:'<mutation at="false"></mutation>',fields:{MODE:'INSERT',WHERE:'LAST'}},{kind:'block',type:'lists_getIndex'},{kind:'block',type:'lists_setIndex'},
+    {kind:'block',type:'lists_length'},{kind:'block',type:'lists_indexOf'},{kind:'block',type:'math_on_list'},{kind:'block',type:'lists_sort'},{kind:'block',type:'lists_split'}]},
+  {kind:'category',name:'我的積木',categorystyle:'procedure_category',custom:'PROCEDURE'},
+]};
+function countBlocks(ws){ return ws.getAllBlocks(false).filter(b=>!b.isShadow()).length; }
+function genCode(ws){
+  const G=javascript.javascriptGenerator; G.init(ws);
+  return G.workspaceToCode(ws);
+}
+
+/* =========================================================
+   執行環境：在 Web Worker 中執行學生程式（逾時自動停止）
+   ========================================================= */
+const WORKER_SRC = makeIO.toString() + `
+self.onmessage=function(e){ var m=makeIO(e.data.input); try{ (new Function('__io', e.data.code))(m.io); self.postMessage({status:'OK', output:m.output()}); } catch(err){ self.postMessage({status:(err&&err.tle)?'TLE':'RE', output:m.output(), error:String(err&&err.message||err)}); } };`;
+let workerURL=null;
+function runCode(code, input, timeout=3000){
+  if(!workerURL) workerURL=URL.createObjectURL(new Blob([WORKER_SRC],{type:'text/javascript'}));
+  return new Promise(resolve=>{
+    const w=new Worker(workerURL); let done=false;
+    const t=setTimeout(()=>{ if(done) return; done=true; w.terminate(); resolve({status:'TLE',output:'',error:'執行超過 '+(timeout/1000)+' 秒，可能是無窮迴圈'}); }, timeout);
+    w.onmessage=(e)=>{ if(done) return; done=true; clearTimeout(t); w.terminate(); resolve(e.data); };
+    w.onerror=(e)=>{ if(done) return; done=true; clearTimeout(t); w.terminate(); resolve({status:'RE',output:'',error:e.message||'程式錯誤'}); e.preventDefault&&e.preventDefault(); };
+    w.postMessage({code,input});
+  });
+}
+const norm=(s)=>String(s??'').replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
+const sameOut=(a,b,loose)=>loose?String(a??'').replace(/\s/g,'')===String(b??'').replace(/\s/g,''):norm(a)===norm(b);
+
+/* =========================================================
+   路由
+   ========================================================= */
+let cleanup=null, LAST_ROUTE='', RETURN_TO='';
+function go(r){ if(location.hash==='#'+r) route(); else location.hash=r; }
+function homeRoute(){ return !ME?'problems':(ME.role==='teacher'?'t-overview':'problems'); }
+const GUEST_OK=['login','problems','problem','info'];
+window.addEventListener('hashchange',route);
+
+async function route(){
+  if(cleanup){ try{ await cleanup(); }catch(e){} cleanup=null; }
+  let r=location.hash.slice(1)||homeRoute();
+  if(!ME && !GUEST_OK.includes(r.replace(/-\d+$/,''))) r='login';
+  if(ME && r==='login') r=homeRoute();
+  if(r==='login'&&/^problem-\d+$/.test(LAST_ROUTE)) RETURN_TO=LAST_ROUTE;
+  LAST_ROUTE=r;
+  const main=$('#main'); main.className=''; main.innerHTML='';
+  renderHeader(r);
+  const m=r.match(/^([a-z-]+?)(?:-(\d+))?$/); const name=m?m[1]:r, id=m&&m[2]?Number(m[2]):null;
+  const T=ME&&ME.role==='teacher';
+  try{
+    if(r==='login') return viewLogin(main);
+    if(name==='problems') return viewProblems(main);
+    if(name==='problem'&&id) return viewPractice(main,id);
+    if(name==='history') return viewHistory(main);
+    if(name==='settings') return viewSettings(main);
+    if(name==='info') return viewInfo(main);
+    if(T){
+      if(name==='t-overview') return viewOverview(main);
+      if(name==='t-matrix') return viewMatrix(main);
+      if(name==='t-student'&&id) return viewStudentDetail(main,id);
+      if(name==='t-stats') return viewStats(main);
+      if(name==='t-students') return viewManageStudents(main);
+      if(name==='t-problems') return viewManageProblems(main);
+      if(name==='t-edit') return viewEditProblem(main,id);
+    }
+    go(homeRoute());
+  }catch(e){ main.innerHTML=`<div class="card">發生錯誤：${esc(e.message)}</div>`; }
+}
+
+function renderHeader(r){
+  const menu=$('#menu'), who=$('#who');
+  if(!ME){ const b=r.replace(/-\d+$/,''); menu.innerHTML=[['problems','題目'],['info','競賽資訊']].map(([k,t])=>`<a href="#${k}" class="${b===k||(k==='problems'&&b==='problem')?'on':''}">${t}</a>`).join('');
+    who.innerHTML=(r==='login'?'':'<button class="btn-light" onclick="go(\'login\')">登入</button>'); return; }
+  const items = ME.role==='teacher'
+    ? [['t-overview','班級總覽'],['t-matrix','學習矩陣'],['t-stats','題目統計'],['t-students','學生帳號'],['t-problems','題目管理'],['problems','題庫練習'],['info','競賽資訊']]
+    : [['problems','題目練習'],['history','我的學習紀錄'],['info','競賽資訊']];
+  const base=r.replace(/-\d+$/,'');
+  menu.innerHTML=items.map(([k,t])=>`<a href="#${k}" class="${base===k||(k==='t-overview'&&base==='t-student')||(k==='t-problems'&&base==='t-edit')||(k==='problems'&&base==='problem')?'on':''}">${t}</a>`).join('');
+  who.innerHTML=`<span class="role">${ME.role==='teacher'?'教師':'學生'}</span><span class="nm">${esc(ME.name)}</span>
+    <button class="btn-light" onclick="go('settings')">設定</button><button class="btn-light" onclick="doLogout()">登出</button>`;
+}
+async function doLogout(){ if(cleanup){ try{ await cleanup(); }catch(e){} cleanup=null; } await API.logout(); ME=null; PROBLEMS=[]; go('problems'); }
+
+/* =========================================================
+   登入
+   ========================================================= */
+function viewLogin(main){
+  const demo=API.mode==='demo';
+  main.innerHTML=`<div class="login-wrap"><div class="card login-card">
+    <div class="login-hero"><div class="blocks"><i style="background:#f2b134"></i><i style="background:#4fb37f"></i><i style="background:#5b8cf0"></i><i style="background:#e8636c"></i></div>
+      <h1>資訊科技競賽練習</h1><p class="muted" style="margin:0">用積木寫程式，挑戰資訊科技競賽題目</p></div>
+    <form id="lf">
+      <label class="f">帳號</label><input class="inp" id="lu" autocomplete="username" required>
+      <label class="f">密碼</label><input class="inp" id="lp" type="password" autocomplete="current-password" required>
+      <div id="lerr" class="small" style="color:var(--bad);min-height:22px;margin-top:6px"></div>
+      <button class="btn pri" style="width:100%;justify-content:center;padding:10px">登入</button>
+    </form>
+    <p class="small muted" style="margin:14px 0 0;text-align:center">帳號由老師建立，忘記密碼請找老師重設。</p>
+    <p style="text-align:center;margin:14px 0 0"><a href="#problems">先逛逛題庫 ›</a></p>
+  </div></div>`;
+  main.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{ const [u,p]=b.dataset.fill.split('|'); $('#lu').value=u; $('#lp').value=p; });
+  $('#lf').onsubmit=async(e)=>{ e.preventDefault(); $('#lerr').textContent='';
+    try{ ME=await API.login($('#lu').value,$('#lp').value); SETTINGS=await API.getSettings(); PROBLEMS=await API.listProblems(); go(RETURN_TO||homeRoute()); RETURN_TO=''; ensureProblems();
+      if(ME.must_change) setTimeout(()=>toast('提醒：請到「設定」修改預設密碼'),400);
+    }catch(err){ $('#lerr').textContent=err.message; } };
+  $('#lu').focus();
+}
+
+/* =========================================================
+   共用：學生完成狀態
+   ========================================================= */
+function statusMap(subs){ // problem_id -> {ac, attempts, last}
+  const m={}; subs.forEach(s=>{ const x=m[s.problem_id]||(m[s.problem_id]={ac:false,attempts:0,last:null,firstAc:null});
+    x.attempts++; if(s.status==='AC'){ x.ac=true; if(!x.firstAc||s.created_at<x.firstAc) x.firstAc=s.created_at; } if(!x.last||s.created_at>x.last) x.last=s.created_at; }); return m;
+}
+const sortedProblems=()=>[...PROBLEMS].sort((a,b)=>a.level-b.level||a.sort-b.sort||a.id-b.id);
+function levelProgressHTML(sm){
+  return LV.map(l=>{ const ps=PROBLEMS.filter(p=>p.level===l); const done=ps.filter(p=>sm[p.id]?.ac).length; const pct=ps.length?Math.round(done/ps.length*100):0;
+    return `<div class="card"><div class="row" style="margin-bottom:8px">${lvChip(l)}<span class="spacer"></span><b>${done}</b><span class="muted">/ ${ps.length}</span></div>
+      <div class="bar"><i style="width:${pct}%;background:${LV_COLOR[l]}"></i></div><div class="small muted" style="margin-top:6px">${LEVELS[l].desc}</div></div>`; }).join('');
+}
+
+/* =========================================================
+   學生：題目列表
+   ========================================================= */
+async function viewProblems(main){
+  PROBLEMS=await API.listProblems();
+  const subs=ME?await API.submissions():[]; const sm=statusMap(subs);
+  const total=PROBLEMS.length, done=PROBLEMS.filter(p=>sm[p.id]?.ac).length;
+  const q=PSEARCH.trim().toLowerCase();
+  main.innerHTML=`<div class="row" style="align-items:flex-end;margin-bottom:18px"><div><h1>${ME?'題目練習':'資訊科技競賽題庫'}</h1><p class="sub" style="margin:0">共 ${total} 題，依難易度分成五個等級，建議從「入門」開始，一步一步往上挑戰！</p></div>
+    <span class="spacer"></span>${ME?`<div class="card" style="padding:10px 18px"><span class="muted small">已完成</span> <b style="font-size:22px">${done}</b> <span class="muted">/ ${total} 題</span></div>`:''}</div>
+    ${ME?`<div class="grid g4" style="margin-bottom:18px">${levelProgressHTML(sm)}</div>`:`<div class="card" style="margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff8e6;border-color:#f2dfa8"><div style="flex:1;min-width:240px"><b>歡迎參觀題庫！</b> 不用登入就可以看所有題目內容；<b>登入後</b>才能用積木寫程式、提交評測並記錄學習歷程。</div><button class="btn pri" onclick="go('login')">登入開始練習</button></div>`}
+    <div class="row" style="margin-bottom:20px"><div class="seg" style="margin:0">
+      <button class="${ONLY_CONTEST?'':'on'}" data-f="0">全部題目</button><button class="${ONLY_CONTEST?'on':''}" data-f="1">🏆 只看競賽題型</button></div>
+      <input class="inp" id="psearch" placeholder="🔍 搜尋題目名稱" style="width:220px" value="${esc(PSEARCH)}">
+      <span class="small muted">競賽題型改寫自歷屆資訊科技競賽題目，適合賽前模擬。</span></div>
+    ${LV.map(l=>{ const ps=sortedProblems().filter(p=>p.level===l&&(!ONLY_CONTEST||p.tag==='contest')&&(!q||p.title.toLowerCase().includes(q))); if(!ps.length) return '';
+      return `<section class="lv-section"><div class="lv-head">${lvChip(l)}<h2>${LEVELS[l].name}</h2><span class="muted small">${LEVELS[l].desc}</span></div>
+      <div class="plist">${ps.map(p=>{ const s=sm[p.id]; const cls=s?.ac?'ac':s?'tr':'';
+        return `<div class="pcard ${cls}" onclick="go('problem-${p.id}')"><div class="st">${s?.ac?'✓':s?'…':p.sort}</div>
+          <div style="min-width:0"><div class="tt">${esc(p.title)}</div><div class="meta">${tagChip(p)} ${!ME?'':s?.ac?'已通過':s?`嘗試 ${s.attempts} 次，繼續加油`:'尚未挑戰'}</div></div></div>`; }).join('')}</div></section>`; }).join('')||'<div class="card empty">找不到符合的題目</div>'}`;
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ ONLY_CONTEST=b.dataset.f==='1'; viewProblems(main); });
+  const si=$('#psearch',main); let st=null; si.oninput=()=>{ clearTimeout(st); st=setTimeout(()=>{ PSEARCH=si.value; viewProblems(main).then(()=>{ const n=$('#psearch'); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } }); },250); };
+}
+let ONLY_CONTEST=false, PSEARCH='';
+
+/* =========================================================
+   練習頁（Blockly 工作區）
+   ========================================================= */
+async function viewPractice(main,id){
+  if(!PROBLEMS.length) PROBLEMS=await API.listProblems();
+  const p=PROBLEMS.find(x=>x.id===id); if(!p){ main.innerHTML='<div class="card">找不到這個題目</div>'; return; }
+  if(ME&&!window.Blockly){ main.innerHTML='<div class="card">積木程式庫載入失敗，請確認網路連線後重新整理。</div>'; return; }
+  if(ME) setupBlockly();
+  main.className='full';
+  const T=ME&&ME.role==='teacher';
+  const mode=SETTINGS.solution_mode||'always';
+  const showSol=ME&&p.has_solution&&(T||mode!=='off');
+  const list=sortedProblems(); const idx=list.findIndex(x=>x.id===id); const prev=list[idx-1], next=list[idx+1];
+  const samples=p.tests.filter(t=>t.sample);
+  main.innerHTML=`<div class="prac">
+    <div class="left">
+      <div class="tabs"><button data-tab="desc" class="on">題目</button>${ME?'<button data-tab="result">評測結果</button><button data-tab="mine">我的提交</button><button data-tab="sol" class="hidden" id="tabSolBtn">💡 解題說明</button>':''}</div>
+      <div class="body" id="tab-desc"><div class="desc">
+        <div class="row" style="margin-bottom:6px">${lvChip(p.level)}${tagChip(p)}<span class="muted small">#${p.id}</span></div>
+        <h1 style="font-size:22px">${esc(p.title)}</h1>
+        <h3>題目說明</h3><p>${esc(p.description).replace(/\n/g,'<br>')}</p>
+        <h3>輸入說明</h3><p>${esc(p.input_desc).replace(/\n/g,'<br>')}</p>
+        <h3>輸出說明</h3><p>${esc(p.output_desc).replace(/\n/g,'<br>')}</p>
+        ${samples.map((t,i)=>`<div class="sample"><div class="hd">範例 ${i+1}${ME?`<button class="btn sm" data-sample="${i}">放入輸入區</button>`:''}</div>
+          <div class="io"><div><div class="lab">輸入</div><pre>${esc(t.in)}</pre></div><div style="border-left:1px solid var(--line)"><div class="lab">輸出</div><pre>${esc(t.out)}</pre></div></div></div>`).join('')}
+        ${p.hint?`<details class="hint"><summary>💡 需要提示嗎？</summary><div style="margin-top:6px">${esc(p.hint)}</div></details>`:''}
+        <p class="small muted" style="margin-top:16px">${ME?`提交後系統會用 ${p.tests.length} 組測試資料檢查你的程式（含 ${samples.length} 組範例與 ${p.tests.length-samples.length} 組隱藏測資）。`:'提交後系統會用範例與隱藏測資自動檢查程式。'}${p.loose?'比對答案時會忽略空白與換行。':''}</p>
+      </div></div>
+      <div class="body hidden" id="tab-result"><div class="empty">按下「提交評測」後，結果會顯示在這裡。</div></div>
+      <div class="body hidden" id="tab-mine"></div>
+      <div class="body hidden" id="tab-sol"></div>
+    </div>
+    ${!ME?`<div class="right" style="display:grid;place-items:center;background:var(--bg)"><div class="card" style="max-width:420px;text-align:center;margin:20px">
+      <div style="font-size:42px">🧩</div><h2>登入後就能開始寫程式</h2><p class="muted">在這裡用積木組合程式、執行看看，再提交給系統自動評測，老師也能看到你的學習歷程。</p>
+      <div class="row" style="justify-content:center"><button class="btn pri" onclick="go('login')">登入</button>
+      <button class="btn" ${prev?`onclick="go('problem-${prev.id}')"`:'disabled'}>‹ 上一題</button><button class="btn" ${next?`onclick="go('problem-${next.id}')"`:'disabled'}>下一題 ›</button></div></div></div></div>`:`
+    <div class="right">
+      <div class="toolbar">
+        <select class="inp" id="modeSel" style="width:auto;padding:5px 8px" title="切換積木樣式"><option value="blockly" ${OJ_MODE==='blockly'?'selected':''}>Blockly 模式</option><option value="scratch" ${OJ_MODE==='scratch'?'selected':''}>Scratch 模式</option></select>
+        <button class="btn" id="bRun">${OJ_MODE==='scratch'?'🏁 執行':'▶ 執行'}</button>
+        <button class="btn ok" id="bSubmit">✔ 提交評測</button>
+        <span class="small muted" id="bcount"></span>
+        <span class="spacer"></span>
+        <button class="btn ghost sm" id="bUndo" title="復原">↶ 復原</button>
+        <button class="btn ghost sm" id="bCode">{ } 程式碼</button>
+        <button class="btn ghost sm danger" id="bClear">清空</button>
+        ${showSol?'<button class="btn sm" id="bSol" style="border-color:#f2dfa8;background:#fff8e6">💡 一鍵解答</button>':''}
+        ${T?'<button class="btn ghost sm" id="bSetSol" title="把目前的積木存成這題的解答">📌 設為解答</button>':''}
+        <button class="btn sm" title="上一題" ${prev?`onclick="go('problem-${prev.id}')"`:'disabled'}>‹</button>
+        <button class="btn sm" title="下一題" ${next?`onclick="go('problem-${next.id}')"`:'disabled'}>›</button>
+      </div>
+      <div id="blocklyDiv"><pre class="codeview hidden" id="codeView"></pre></div>
+      <div class="console">
+        <div><div class="ch">輸入資料（執行時使用）</div><textarea id="cin" spellcheck="false">${esc(samples[0]?.in||'')}</textarea></div>
+        <div><div class="ch"><span>執行結果</span><span id="runState"></span></div><pre id="cout"></pre></div>
+      </div>
+    </div></div>`}`;
+  if(!ME) return;
+
+  const ws=Blockly.inject('blocklyDiv',injectOpts({toolbox:OJ_MODE==='scratch'?TOOLBOX_SCRATCH:TOOLBOX,trashcan:true,scrollbars:true,move:{scrollbars:true,drag:true,wheel:true},
+    zoom:{controls:true,wheel:false,startScale:0.95,maxScale:2,minScale:0.4},grid:{spacing:24,length:2,colour:OJ_MODE==='scratch'?'#e6e6e6':'#e4dfd3',snap:true}}));
+  const draft=await API.getDraft(id).catch(()=>null);
+  if(draft){ try{ Blockly.serialization.workspaces.load(typeof draft==='string'?JSON.parse(draft):draft, ws); }catch(e){} }
+  else {
+    const say={type:'io_print',inputs:{TEXT:{shadow:{type:'text',fields:{TEXT:'你好'}}}}};
+    Blockly.serialization.workspaces.load({blocks:{languageVersion:0,blocks:[OJ_MODE==='scratch'?{type:'sc_when_flag',x:40,y:40,next:{block:say}}:{...say,x:40,y:40}]}},ws);
+  }
+  const ro=new ResizeObserver(()=>Blockly.svgResize(ws)); ro.observe($('#blocklyDiv'));
+
+  let saveTimer=null, dirty=false;
+  const saveNow=async()=>{ if(!dirty) return; dirty=false; try{ await API.saveDraft(id, JSON.stringify(Blockly.serialization.workspaces.save(ws))); }catch(e){} };
+  const upd=()=>{ $('#bcount').textContent='積木數：'+countBlocks(ws); }; upd();
+  ws.addChangeListener(e=>{ if(e.isUiEvent) return; upd(); dirty=true; clearTimeout(saveTimer); saveTimer=setTimeout(saveNow,1500); if(!$('#codeView').classList.contains('hidden')) showCode(); });
+  cleanup=async()=>{ clearTimeout(saveTimer); await saveNow(); ro.disconnect(); ws.dispose(); };
+
+  $('#modeSel').onchange=async(e)=>{ const m=e.target.value; if(cleanup){ await cleanup(); cleanup=null; } setMode(m); toast(m==='scratch'?'已切換為 Scratch 模式':'已切換為 Blockly 模式'); viewPractice(main,id); };
+  const showCode=()=>{ $('#codeView').textContent=genCode(ws).replace(/__io\.tick\(\);\n/g,'')||'// 工作區還沒有積木'; };
+  $('#bCode').onclick=()=>{ $('#codeView').classList.toggle('hidden'); showCode(); };
+  $('#bUndo').onclick=()=>ws.undo(false);
+  $('#bClear').onclick=async()=>{ if(await confirmBox('清空工作區','確定要刪除所有積木嗎？（可以用「復原」找回）','清空',true)) ws.clear(); };
+  const sb=$('#bSol');
+  if(sb){
+    if(!T&&mode==='after_ac'){ const mine=await API.submissions().catch(()=>[]); if(!mine.some(x=>x.problem_id===id&&x.status==='AC')){ sb.disabled=true; sb.title='通過這一題之後才能看解答'; sb.textContent='💡 通過後可看解答'; } }
+    sb.onclick=async()=>{
+      const ok=await confirmBox('一鍵解答',(T?'':'老師會看到你查看過這題的解答。')+'解答會取代目前工作區的積木（可以按「復原」找回）。確定要載入嗎？','載入解答');
+      if(!ok) return;
+      try{ const sol=await API.getSolution(id); ws.clear(); const ex=loadSolutionJSON(sol,ws); scrollToTop(ws); showExplain(ex); toast('已載入參考解答，點積木上的 ❓ 可以看註解！'); }catch(e){ toast(e.message); }
+    };
+  }
+  const ssb=$('#bSetSol');
+  if(ssb) ssb.onclick=async()=>{ if(!countBlocks(ws)){ toast('工作區還沒有積木'); return; }
+    if(await confirmBox('設為本題解答','把目前工作區的積木存成這一題的「一鍵解答」？'+(p.has_solution?'原本的解答會被取代。':''),'儲存')){ try{ await API.saveSolution(id, JSON.stringify(Blockly.serialization.workspaces.save(ws))); p.has_solution=true; toast('已設為本題解答'); }catch(e){ toast(e.message); } } };
+  main.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{ $('#cin').value=samples[+b.dataset.sample].in; toast('已放入輸入區'); });
+
+  const tabs=main.querySelectorAll('.tabs button');
+  const showTab=(t)=>{ tabs.forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); ['desc','result','mine','sol'].forEach(k=>$('#tab-'+k).classList.toggle('hidden',k!==t)); if(t==='mine') loadMine(); };
+  const showExplain=(ex)=>{ $('#tabSolBtn').classList.remove('hidden');
+    $('#tab-sol').innerHTML=ex&&(ex.idea||ex.steps?.length)?`<div class="desc"><h3 style="margin-top:0">解題思路</h3><p>${esc(ex.idea||'')}</p>
+      ${ex.steps?.length?`<h3>積木步驟說明</h3><ol style="padding-left:22px;margin:0">${ex.steps.map(t=>`<li style="margin-bottom:6px">${esc(t)}</li>`).join('')}</ol>`:''}
+      <details class="hint" open><summary>怎麼看註解？</summary><div style="margin-top:6px">工作區中有 <b>❓</b> 圖示的積木都有註解，點一下就會打開說明（編號和上面的步驟相同）。看懂之後，試著清空工作區自己重做一次！</div></details></div>`
+      :'<div class="empty">這份解答沒有附上說明，可以點積木上的 ❓ 看看有沒有註解。</div>';
+    showTab('sol'); };
+  tabs.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  const loadMine=async()=>{ const subs=(await API.submissions()).filter(s=>s.problem_id===id);
+    $('#tab-mine').innerHTML=subs.length?`<div class="tbl-wrap"><table class="tbl"><tr><th>時間</th><th>結果</th><th class="num">通過</th><th class="num">積木</th><th></th></tr>
+      ${subs.map(s=>`<tr><td>${fmtTime(s.created_at)}</td><td>${badge(s.status)}</td><td class="num">${s.passed}/${s.total}</td><td class="num">${s.blocks??'—'}</td><td><button class="btn sm" data-load="${s.id}">載入</button></td></tr>`).join('')}</table></div>
+      <p class="small muted">按「載入」可以把當時的積木放回工作區。</p>`:'<div class="empty">還沒有提交紀錄</div>';
+    $('#tab-mine').querySelectorAll('[data-load]').forEach(b=>b.onclick=async()=>{ const s=await API.getSubmission(+b.dataset.load); if(!s.workspace){ toast('這筆紀錄沒有積木內容'); return; }
+      if(await confirmBox('載入積木','目前工作區的積木會被取代，確定嗎？','載入')){ ws.clear(); Blockly.serialization.workspaces.load(JSON.parse(s.workspace),ws); toast('已載入'); } }); };
+
+  const busy=(on)=>{ $('#bRun').disabled=on; $('#bSubmit').disabled=on; };
+  $('#bRun').onclick=async()=>{
+    const code=genCode(ws); busy(true); $('#runState').textContent='執行中…'; $('#cout').className=''; $('#cout').textContent='';
+    const r=await runCode(code,$('#cin').value); busy(false);
+    $('#runState').textContent=r.status==='OK'?'執行完成':(r.status==='TLE'?'執行超時':'執行錯誤');
+    $('#cout').textContent=(r.output||'')+(r.error?(r.output?'\n':'')+'⚠ '+r.error:''); if(r.error) $('#cout').className='err';
+    if(r.status==='OK'){ const hit=samples.find(t=>norm(t.in)===norm($('#cin').value)); if(hit) $('#runState').textContent=sameOut(r.output,hit.out,p.loose)?'✓ 與範例輸出相同':'✗ 與範例輸出不同'; }
+  };
+  $('#bSubmit').onclick=async()=>{
+    if(!ws.getAllBlocks(false).length){ toast('工作區還沒有積木喔'); return; }
+    const code=genCode(ws); busy(true); showTab('result');
+    $('#tab-result').innerHTML='<div class="empty">評測中…</div>';
+    const results=[];
+    for(const t of p.tests){ const r=await runCode(code,t.in,3000); const ok=r.status==='OK'&&sameOut(r.output,t.out,p.loose); results.push({t,r,ok}); }
+    const passed=results.filter(x=>x.ok).length, total=results.length;
+    let status='AC'; if(passed<total){ status=results.some(x=>x.r.status==='RE')?'RE':results.some(x=>x.r.status==='TLE')?'TLE':'WA'; }
+    const blocks=countBlocks(ws);
+    try{ await API.submit({problem_id:id,workspace:JSON.stringify(Blockly.serialization.workspaces.save(ws)),code,passed,total,status,blocks}); dirty=true; saveNow(); }catch(e){ toast('提交紀錄儲存失敗：'+e.message); }
+    busy(false);
+    $('#tab-result').innerHTML=`<div class="res-head ${status==='AC'?'ok':'bad'}"><div class="big">${status==='AC'?'🎉 全部通過！':STATUS_TEXT[status]}</div><div>通過 ${passed} / ${total} 組測試資料　｜　使用 ${blocks} 個積木</div></div>
+      ${status==='AC'?'<p class="small muted" style="margin-top:-4px">競賽同分時，使用積木數量較少的隊伍名次較前面。試試看能不能用更少的積木完成？</p>':''}
+      ${status==='AC'&&next?`<button class="btn pri" style="margin-bottom:12px" onclick="go('problem-${next.id}')">挑戰下一題：${esc(next.title)} ›</button>`:''}
+      ${results.map((x,i)=>`<div class="tcase"><div class="th">${x.ok?'<b style="color:var(--ok)">✓</b>':'<b style="color:var(--bad)">✗</b>'} 測資 ${i+1} ${x.t.sample?'<span class="small muted">（範例）</span>':'<span class="small muted">（隱藏）</span>'}
+        <span class="spacer"></span>${x.ok?'':`<span class="small" style="color:var(--bad)">${x.r.status==='OK'?'答案不同':STATUS_TEXT[x.r.status]}</span>`}</div>
+        ${!x.ok&&x.t.sample?`<pre><b>輸入：</b>\n${esc(x.t.in)}</pre><pre><b>正確輸出：</b>\n${esc(x.t.out)}</pre><pre><b>你的輸出：</b>\n${esc(x.r.output)}${x.r.error?'\n⚠ '+esc(x.r.error):''}</pre>`:''}
+        ${!x.ok&&!x.t.sample&&x.r.error?`<pre>⚠ ${esc(x.r.error)}</pre>`:''}</div>`).join('')}`;
+  };
+}
+
+/* =========================================================
+   學生：我的學習紀錄（教師的學生詳細頁也共用）
+   ========================================================= */
+function activityHTML(subs, days=14){
+  const cnt=[]; const labels=[]; const today=new Date(); today.setHours(0,0,0,0);
+  for(let i=days-1;i>=0;i--){ const d=new Date(today-i*864e5); const n=subs.filter(s=>{ const t=new Date(s.created_at.replace? s.created_at.replace(' ','T'):s.created_at); t.setHours(0,0,0,0); return +t===+d; }).length; cnt.push(n); labels.push(`${d.getMonth()+1}/${d.getDate()}`); }
+  const mx=Math.max(1,...cnt);
+  return `<div class="act-chart">${cnt.map((n,i)=>`<div class="${n?'':'zero'}" style="height:${n?Math.max(8,n/mx*100):3}%" title="${labels[i]}：${n} 次提交"></div>`).join('')}</div>
+    <div class="act-labels">${labels.map((l,i)=>`<span>${i%2?'':l}</span>`).join('')}</div>`;
+}
+function historyBody(subs, user){
+  const sm=statusMap(subs); const done=PROBLEMS.filter(p=>sm[p.id]?.ac).length; const pmap=Object.fromEntries(PROBLEMS.map(p=>[p.id,p]));
+  const acRate=subs.length?Math.round(subs.filter(s=>s.status==='AC').length/subs.length*100):0;
+  return `<div class="grid g4" style="margin-bottom:16px">
+      <div class="card kpi"><div class="t">完成題數</div><div class="n">${done}<span class="muted" style="font-size:16px"> / ${PROBLEMS.length}</span></div></div>
+      <div class="card kpi"><div class="t">提交次數</div><div class="n">${subs.length}</div></div>
+      <div class="card kpi"><div class="t">提交通過率</div><div class="n">${acRate}%</div></div>
+      <div class="card kpi"><div class="t">最近練習</div><div class="n" style="font-size:18px;margin-top:8px">${fmtTime(subs[0]?.created_at)}</div></div></div>
+    <div class="grid g4" style="margin-bottom:16px">${levelProgressHTML(sm)}</div>
+    <div class="grid g2" style="margin-bottom:16px;align-items:start">
+      <div class="card"><h2>最近 14 天練習次數</h2>${activityHTML(subs)}</div>
+      <div class="card"><h2>各題完成情形</h2><div style="display:flex;flex-wrap:wrap;gap:6px">${sortedProblems().map(p=>{ const s=sm[p.id];
+        return `<span title="${esc(p.title)}${s?`｜嘗試 ${s.attempts} 次`:''}" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:8px;font-size:13px;border:1px solid ${s?.ac?'#bfe3cf':s?'#f3d3a3':'var(--line)'};background:${s?.ac?'#e3f4ea':s?'#fcefdc':'#fff'}">${s?.ac?'✓':s?'…':'·'} ${esc(p.title)}</span>`; }).join('')}</div></div></div>
+    <div class="card" style="padding:0"><div style="padding:16px 20px 6px"><h2 style="margin:0">提交歷程</h2></div>
+      ${subs.length?`<div class="tbl-wrap" style="border:0;border-radius:0 0 12px 12px;max-height:520px"><table class="tbl"><tr><th>時間</th><th>題目</th><th>難度</th><th>結果</th><th class="num">通過測資</th><th class="num">積木數</th><th></th></tr>
+      ${subs.map(s=>{ const p=pmap[s.problem_id]; return `<tr><td>${fmtTime(s.created_at)}</td><td>${esc(p?.title||'(已刪除的題目)')}</td><td>${p?lvChip(p.level):''}</td><td>${badge(s.status)} <span class="small muted">${STATUS_TEXT[s.status]||''}</span></td>
+        <td class="num">${s.passed} / ${s.total}</td><td class="num">${s.blocks??'—'}</td><td><button class="btn sm" data-view="${s.id}">查看積木</button></td></tr>`; }).join('')}</table></div>`:'<div class="empty">還沒有任何提交紀錄</div>'}
+    </div>`;
+}
+function bindViewButtons(root){
+  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>viewSubmission(+b.dataset.view));
+}
+async function viewSubmission(sid){
+  const s=await API.getSubmission(sid); const p=PROBLEMS.find(x=>x.id===s.problem_id);
+  let vws=null;
+  await modal({title:`${p?p.title:'題目'}｜${STATUS_TEXT[s.status]||s.status}（${s.passed}/${s.total}）`, wide:true,
+    body:`<div class="small muted" style="margin-bottom:8px">提交時間：${fmtTime(s.created_at)}</div>${s.workspace?'<div class="viewer" id="viewer"></div><details style="margin-top:10px"><summary class="small">看產生的 JavaScript 程式碼</summary><pre class="codeview" style="position:static;width:auto;max-height:260px" id="vcode"></pre></details>':'<div class="empty">這筆紀錄沒有積木內容（示範資料）</div>'}`,
+    onOpen:(bg)=>{ if(!s.workspace||!window.Blockly) return; setupBlockly();
+      vws=Blockly.inject($('#viewer',bg),injectOpts({readOnly:true,scrollbars:true,zoom:{controls:true,startScale:0.85}}));
+      try{ Blockly.serialization.workspaces.load(JSON.parse(s.workspace),vws); vws.scrollCenter(); }catch(e){}
+      $('#vcode',bg).textContent=(s.code||'').replace(/__io\.tick\(\);\n/g,''); }});
+  if(vws) vws.dispose();
+}
+async function viewHistory(main){
+  PROBLEMS=await API.listProblems(); const subs=await API.submissions();
+  main.innerHTML=`<h1>我的學習紀錄</h1><p class="sub">看看自己完成了哪些題目，以及每一次的提交結果。</p>${historyBody(subs,ME)}`;
+  bindViewButtons(main);
+}
+
+/* =========================================================
+   教師：班級總覽
+   ========================================================= */
+let CLASS_FILTER='';
+function classSelect(students){
+  const classes=[...new Set(students.map(s=>s.class_name).filter(Boolean))].sort();
+  return `<select class="inp" id="clsSel" style="width:auto"><option value="">全部班級</option>${classes.map(c=>`<option ${c===CLASS_FILTER?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
+}
+function bindClassSelect(main, rerender){ const s=$('#clsSel',main); if(s) s.onchange=()=>{ CLASS_FILTER=s.value; rerender(); }; }
+async function loadSummary(){
+  PROBLEMS=await API.listProblems(); const {students,rows}=await API.summary();
+  const st=students.filter(s=>!CLASS_FILTER||s.class_name===CLASS_FILTER).sort((a,b)=>(a.class_name||'').localeCompare(b.class_name||'')||a.username.localeCompare(b.username));
+  const by={}; rows.forEach(r=>(by[r.user_id]||(by[r.user_id]=[])).push(r));
+  return {students, st, by};
+}
+async function viewOverview(main){
+  const {students,st,by}=await loadSummary();
+  const week=Date.now()-7*864e5;
+  const active=st.filter(s=>(by[s.id]||[]).some(r=>new Date(r.created_at.replace(' ','T'))>=week)).length;
+  const totalSubs=st.reduce((a,s)=>a+(by[s.id]||[]).length,0);
+  const doneCounts=st.map(s=>{ const sm=statusMap(by[s.id]||[]); return PROBLEMS.filter(p=>sm[p.id]?.ac).length; });
+  const avg=st.length?(doneCounts.reduce((a,b)=>a+b,0)/st.length).toFixed(1):0;
+  main.innerHTML=`<div class="row" style="margin-bottom:16px"><div><h1>班級總覽</h1><p class="sub" style="margin:0">掌握每位學生的練習進度，點「學習歷程」看詳細紀錄。</p></div><span class="spacer"></span>${classSelect(students)}<button class="btn pri" onclick="go('t-students')">＋ 新增學生帳號</button></div>
+    <div class="grid g4" style="margin-bottom:18px">
+      <div class="card kpi"><div class="t">學生人數</div><div class="n">${st.length}</div></div>
+      <div class="card kpi"><div class="t">近 7 天有練習</div><div class="n">${active}<span class="muted" style="font-size:16px"> 人</span></div></div>
+      <div class="card kpi"><div class="t">總提交次數</div><div class="n">${totalSubs}</div></div>
+      <div class="card kpi"><div class="t">平均完成題數</div><div class="n">${avg}<span class="muted" style="font-size:16px"> / ${PROBLEMS.length}</span></div></div></div>
+    ${st.length?`<div class="tbl-wrap"><table class="tbl"><tr><th>帳號</th><th>姓名</th><th>班級</th>${LV.map(l=>`<th>${lvChip(l)}</th>`).join('')}<th class="num">完成</th><th class="num">提交</th><th>最近練習</th><th></th></tr>
+      ${st.map((s,i)=>{ const subs=by[s.id]||[]; const sm=statusMap(subs); const last=subs.reduce((a,r)=>!a||r.created_at>a?r.created_at:a,null);
+        return `<tr><td>${esc(s.username)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.class_name||'—')}</td>
+        ${LV.map(l=>{ const ps=PROBLEMS.filter(p=>p.level===l); const d=ps.filter(p=>sm[p.id]?.ac).length; return `<td><div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:60px"><i style="width:${ps.length?d/ps.length*100:0}%;background:${LV_COLOR[l]}"></i></div><span class="small">${d}/${ps.length}</span></div></td>`; }).join('')}
+        <td class="num"><b>${doneCounts[i]}</b></td><td class="num">${subs.length}</td><td class="small">${fmtTime(last)}</td>
+        <td><button class="btn sm" onclick="go('t-student-${s.id}')">學習歷程</button></td></tr>`; }).join('')}</table></div>`
+      :`<div class="card empty">目前沒有學生帳號。<br><br><button class="btn pri" onclick="go('t-students')">建立學生帳號</button></div>`}`;
+  bindClassSelect(main,()=>viewOverview(main));
+}
+
+async function viewMatrix(main){
+  const {students,st,by}=await loadSummary(); const ps=sortedProblems();
+  main.innerHTML=`<div class="row" style="margin-bottom:16px"><div><h1>學習矩陣</h1><p class="sub" style="margin:0">綠色 ✓ 為已通過；橘色數字為嘗試次數但尚未通過。</p></div><span class="spacer"></span>${classSelect(students)}</div>
+    ${st.length?`<div class="tbl-wrap" style="max-height:calc(100vh - 200px)"><table class="tbl mx"><tr><th class="name" style="z-index:3">學生</th>
+      ${ps.map(p=>`<th class="p" title="${esc(p.title)}" style="border-bottom:3px solid ${LV_COLOR[p.level]}">${esc(p.title)}</th>`).join('')}<th class="num">完成</th></tr>
+      ${st.map(s=>{ const sm=statusMap(by[s.id]||[]); return `<tr><td class="name"><a href="#t-student-${s.id}">${esc(s.name)}</a> <span class="small muted">${esc(s.class_name||'')}</span></td>
+        ${ps.map(p=>{ const x=sm[p.id]; return x?.ac?`<td class="c ac" title="${esc(p.title)}：通過（${x.attempts} 次）">✓</td>`:x?`<td class="c tr" title="${esc(p.title)}：嘗試 ${x.attempts} 次">${x.attempts}</td>`:'<td class="c"></td>'; }).join('')}
+        <td class="num"><b>${ps.filter(p=>sm[p.id]?.ac).length}</b></td></tr>`; }).join('')}
+      <tr><td class="name"><b>通過人數</b></td>${ps.map(p=>`<td class="c">${st.filter(s=>statusMap(by[s.id]||[])[p.id]?.ac).length}</td>`).join('')}<td></td></tr>
+      </table></div>`:'<div class="card empty">目前沒有學生</div>'}`;
+  bindClassSelect(main,()=>viewMatrix(main));
+}
+
+async function viewStudentDetail(main,uid){
+  PROBLEMS=await API.listProblems();
+  const students=await API.listStudents(); const s=students.find(x=>x.id===uid); if(!s){ main.innerHTML='<div class="card">找不到學生</div>'; return; }
+  const subs=await API.submissions(uid);
+  main.innerHTML=`<div class="row" style="margin-bottom:16px"><button class="btn sm" onclick="go('t-overview')">‹ 返回</button>
+    <div><h1 style="margin:0">${esc(s.name)} 的學習歷程</h1><div class="muted small">帳號 ${esc(s.username)}　｜　${esc(s.class_name||'未分班')}</div></div></div>${historyBody(subs,s)}`;
+  const views=await API.solutionViews(uid).catch(()=>[]);
+  const vb=document.createElement('div'); vb.className='card'; vb.style.marginTop='16px';
+  vb.innerHTML=`<h2>💡 查看過的解答（${views.length} 次）</h2>${views.length?`<div style="display:flex;flex-wrap:wrap;gap:6px">${views.map(v=>{ const p=PROBLEMS.find(x=>x.id===v.problem_id); return `<span class="tag-c" style="font-weight:500">${esc(p?p.title:'(已刪除)')}・${fmtTime(v.created_at)}</span>`; }).join('')}</div>`:'<p class="muted small" style="margin:0">沒有查看過一鍵解答。</p>'}`;
+  main.appendChild(vb);
+  bindViewButtons(main);
+}
+
+async function viewStats(main){
+  const {students,st,by}=await loadSummary(); const ps=sortedProblems();
+  const rows=ps.map(p=>{ let tried=0, ac=0, attToAc=[];
+    st.forEach(s=>{ const list=(by[s.id]||[]).filter(r=>r.problem_id===p.id).sort((a,b)=>a.created_at.localeCompare(b.created_at)); if(!list.length) return; tried++; const k=list.findIndex(r=>r.status==='AC'); if(k>=0){ ac++; attToAc.push(k+1); } });
+    return {p,tried,ac,avg:attToAc.length?(attToAc.reduce((a,b)=>a+b,0)/attToAc.length).toFixed(1):'—'}; });
+  main.innerHTML=`<div class="row" style="margin-bottom:16px"><div><h1>題目統計</h1><p class="sub" style="margin:0">找出學生卡關的題目，作為上課講解的參考。</p></div><span class="spacer"></span>${classSelect(students)}</div>
+    <div class="tbl-wrap"><table class="tbl"><tr><th>#</th><th>難度</th><th>題目</th><th class="num">嘗試人數</th><th class="num">通過人數</th><th>通過率（以全班計）</th><th class="num">平均幾次通過</th></tr>
+    ${rows.map(r=>{ const pct=st.length?Math.round(r.ac/st.length*100):0; return `<tr><td class="muted">${r.p.id}</td><td>${lvChip(r.p.level)}</td><td><b>${esc(r.p.title)}</b></td><td class="num">${r.tried}</td><td class="num">${r.ac}</td>
+      <td><div class="row" style="flex-wrap:nowrap"><div class="bar" style="width:140px"><i style="width:${pct}%;background:${LV_COLOR[r.p.level]}"></i></div><span class="small">${pct}%</span></div></td><td class="num">${r.avg}</td></tr>`; }).join('')}</table></div>`;
+  bindClassSelect(main,()=>viewStats(main));
+}
+
+/* =========================================================
+   教師：學生帳號管理
+   ========================================================= */
+async function viewManageStudents(main){
+  const students=(await API.listStudents()).sort((a,b)=>(a.class_name||'').localeCompare(b.class_name||'')||a.username.localeCompare(b.username));
+  main.innerHTML=`<h1>學生帳號</h1><p class="sub">新增、批次匯入、重設密碼或刪除學生帳號。</p>
+    <div class="grid g2" style="margin-bottom:20px">
+      <div class="card"><h2>新增一位學生</h2><form id="f1">
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 12px">
+          <div><label class="f">帳號（英文、數字）</label><input class="inp" name="username" required pattern="[A-Za-z0-9_.\\-]{2,30}"></div>
+          <div><label class="f">姓名</label><input class="inp" name="name" required></div>
+          <div><label class="f">密碼（至少 4 字元）</label><input class="inp" name="password" required minlength="4"></div>
+          <div><label class="f">班級（選填）</label><input class="inp" name="class_name" list="clsList"></div></div>
+        <datalist id="clsList">${[...new Set(students.map(s=>s.class_name).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+        <button class="btn pri" style="margin-top:14px">新增</button></form></div>
+      <div class="card"><h2>批次匯入</h2><p class="small muted" style="margin:0 0 6px">每行一位：<code>帳號,姓名,密碼,班級</code>（可直接從 Excel 複製貼上，逗號或 Tab 分隔皆可）</p>
+        <textarea class="inp" id="batch" rows="5" placeholder="s101,王小明,1234,六年一班&#10;s102,林小美,1234,六年一班"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn pri" id="bBatch">匯入</button>
+        <button class="btn" id="bGen">快速產生座號帳號…</button></div></div>
+    </div>
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">學生列表（${students.length} 人）</h2><span class="spacer"></span><input class="inp" id="q" placeholder="搜尋帳號、姓名、班級" style="width:220px"></div>
+    ${students.length?`<div class="tbl-wrap"><table class="tbl" id="stbl"><tr><th>帳號</th><th>姓名</th><th>班級</th><th>建立時間</th><th></th></tr>
+      ${students.map(s=>`<tr data-q="${esc((s.username+' '+s.name+' '+(s.class_name||'')).toLowerCase())}"><td>${esc(s.username)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.class_name||'—')}</td><td class="small muted">${fmtTime(s.created_at)}</td>
+        <td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-edit="${s.id}">編輯 / 重設密碼</button><button class="btn sm" onclick="go('t-student-${s.id}')">學習歷程</button><button class="btn sm danger" data-del="${s.id}">刪除</button></div></td></tr>`).join('')}</table></div>`:'<div class="card empty">尚未建立學生帳號</div>'}`;
+  const reload=()=>viewManageStudents(main);
+  const showResult=(r)=>{ toast(`成功建立 ${r.created} 個帳號`); if(r.errors?.length) modal({title:'部分資料未匯入',body:`<ul style="margin:0;padding-left:20px">${r.errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`}); };
+  $('#f1').onsubmit=async(e)=>{ e.preventDefault(); const fd=Object.fromEntries(new FormData(e.target)); try{ const r=await API.createStudents([fd]); if(r.errors?.length){ toast(r.errors[0]); return; } toast('已新增 '+fd.name); reload(); }catch(err){ toast(err.message); } };
+  $('#bBatch').onclick=async()=>{ const rows=$('#batch').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{ const [username,name,password,class_name]=l.split(/\t|,|，/).map(x=>(x||'').trim()); return {username,name,password,class_name}; });
+    if(!rows.length){ toast('請先貼上資料'); return; } try{ const r=await API.createStudents(rows); showResult(r); reload(); }catch(err){ toast(err.message); } };
+  $('#bGen').onclick=()=>modal({title:'快速產生座號帳號',body:`<p class="small muted" style="margin-top:0">例如前綴 <code>601</code>、座號 1～30，會產生 60101～60130，密碼可統一設定。</p>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 12px"><div><label class="f">帳號前綴</label><input class="inp" id="gp" value="s"></div><div><label class="f">班級</label><input class="inp" id="gc" placeholder="六年一班"></div>
+      <div><label class="f">起始座號</label><input class="inp" id="gs" type="number" value="1"></div><div><label class="f">結束座號</label><input class="inp" id="ge" type="number" value="30"></div>
+      <div><label class="f">統一密碼</label><input class="inp" id="gw" value="1234"></div></div>`,
+    buttons:[{text:'取消'},{text:'產生',cls:'pri',action:async(bg)=>{ const pre=$('#gp',bg).value.trim(), a=+$('#gs',bg).value, b=+$('#ge',bg).value, pw=$('#gw',bg).value, cls=$('#gc',bg).value.trim();
+      if(!(b>=a)||b-a>200){ toast('座號範圍不正確（一次最多 200 位）'); return false; }
+      const rows=[]; for(let i=a;i<=b;i++){ const n=String(i).padStart(2,'0'); rows.push({username:pre+n,name:(cls?cls+' ':'')+i+'號',password:pw,class_name:cls}); }
+      try{ const r=await API.createStudents(rows); showResult(r); reload(); }catch(err){ toast(err.message); return false; } }}]});
+  $('#q').oninput=()=>{ const q=$('#q').value.toLowerCase(); main.querySelectorAll('#stbl tr[data-q]').forEach(tr=>tr.classList.toggle('hidden',!tr.dataset.q.includes(q))); };
+  main.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{ const s=students.find(x=>x.id===+b.dataset.del);
+    if(await confirmBox('刪除學生',`確定刪除「${esc(s.name)}（${esc(s.username)}）」？此學生的所有學習紀錄也會一併刪除，無法復原。`,'刪除',true)){ await API.deleteStudent(s.id); toast('已刪除'); reload(); } });
+  main.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ const s=students.find(x=>x.id===+b.dataset.edit);
+    modal({title:'編輯學生：'+s.username,body:`<label class="f">姓名</label><input class="inp" id="en" value="${esc(s.name)}"><label class="f">班級</label><input class="inp" id="ec" value="${esc(s.class_name||'')}">
+      <label class="f">新密碼（不修改請留空）</label><input class="inp" id="ep" placeholder="至少 4 個字元">`,
+      buttons:[{text:'取消'},{text:'儲存',cls:'pri',action:async(bg)=>{ try{ await API.updateStudent({id:s.id,name:$('#en',bg).value.trim(),class_name:$('#ec',bg).value.trim(),password:$('#ep',bg).value}); toast('已儲存'); reload(); }catch(err){ toast(err.message); return false; } }}]}); });
+}
+
+/* =========================================================
+   教師：題目管理
+   ========================================================= */
+async function viewManageProblems(main){
+  PROBLEMS=await API.listProblems();
+  main.innerHTML=`<div class="row" style="margin-bottom:16px"><div><h1>題目管理</h1><p class="sub" style="margin:0">調整題目內容、難易度與測試資料，也可以新增自己的題目。</p></div><span class="spacer"></span><button class="btn" id="bImport" title="把系統內建的題目與一鍵解答補進題庫（不會刪除或覆蓋你修改過的題目）">⟳ 補齊內建題庫</button><button class="btn pri" onclick="go('t-edit')">＋ 新增題目</button></div>
+    ${LV.map(l=>{ const ps=sortedProblems().filter(p=>p.level===l); return `<div class="lv-head" style="margin-top:18px">${lvChip(l)}<h2>${LEVELS[l].name}</h2><span class="muted small">${ps.length} 題</span></div>
+      ${ps.length?`<div class="tbl-wrap"><table class="tbl"><tr><th style="width:60px">順序</th><th>題目</th><th class="num">測資數</th><th style="width:250px"></th></tr>
+      ${ps.map(p=>`<tr><td class="muted">${p.sort}</td><td><b>${esc(p.title)}</b> ${tagChip(p)} ${p.has_solution?'<span class="small" title="已有一鍵解答">💡</span>':''} <span class="small muted">#${p.id}</span></td><td class="num">${p.tests.length}</td>
+        <td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" onclick="go('problem-${p.id}')">試做</button><button class="btn sm" onclick="go('t-edit-${p.id}')">編輯</button><button class="btn sm danger" data-del="${p.id}">刪除</button></div></td></tr>`).join('')}</table></div>`:'<div class="card empty small">這個等級還沒有題目</div>'}`; }).join('')}`;
+  $('#bImport').onclick=async()=>{ if(!await confirmBox('補齊內建題庫','把系統內建、但目前題庫沒有的題目加進來，並替還沒有解答的同名題目補上一鍵解答。已存在的題目內容不會被改動。','開始')) return;
+    try{ const r=await API.importDefaults(); toast(`新增 ${r.added} 題，補上 ${r.solutions} 題解答`); viewManageProblems(main); }catch(e){ toast(e.message); } };
+  main.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{ const p=PROBLEMS.find(x=>x.id===+b.dataset.del);
+    if(await confirmBox('刪除題目',`確定刪除「${esc(p.title)}」？所有學生在這題的提交紀錄也會刪除。`,'刪除',true)){ await API.deleteProblem(p.id); toast('已刪除'); viewManageProblems(main); } });
+}
+async function viewEditProblem(main,id){
+  PROBLEMS=await API.listProblems();
+  const p=id?PROBLEMS.find(x=>x.id===id):{level:1,sort:(PROBLEMS.filter(x=>x.level===1).length+1),title:'',description:'',input_desc:'',output_desc:'',hint:'',tests:[{in:'',out:'',sample:true},{in:'',out:'',sample:false}]};
+  if(!p){ main.innerHTML='<div class="card">找不到題目</div>'; return; }
+  let tests=JSON.parse(JSON.stringify(p.tests));
+  main.innerHTML=`<div class="row" style="margin-bottom:16px"><button class="btn sm" onclick="go('t-problems')">‹ 返回</button><h1 style="margin:0">${id?'編輯題目':'新增題目'}</h1></div>
+    <div class="grid g2"><div class="card">
+      <div class="grid" style="grid-template-columns:2fr 1fr 1fr;gap:0 12px"><div><label class="f">題目名稱</label><input class="inp" id="pt" value="${esc(p.title)}"></div>
+        <div><label class="f">難易度</label><select class="inp" id="pl">${LV.map(l=>`<option value="${l}" ${p.level===l?'selected':''}>${'★'.repeat(l)} ${LEVELS[l].name}</option>`).join('')}</select></div>
+        <div><label class="f">排序</label><input class="inp" id="ps" type="number" value="${p.sort}"></div></div>
+      <label class="small" style="display:inline-block;margin:10px 16px 0 0"><input type="checkbox" id="ptag" ${p.tag==='contest'?'checked':''}> 標記為「🏆 競賽題型」</label><label class="small" style="display:inline-block;margin-top:10px"><input type="checkbox" id="ploose" ${p.loose?'checked':''}> 比對答案時忽略所有空白與換行</label>
+      <p class="small muted" style="margin:6px 0 0">一鍵解答：${p.has_solution?'✅ 已有解答':'尚未設定'}。到「試做」頁面組好積木後，按「📌 設為解答」即可設定。</p>
+      <label class="f">題目說明</label><textarea class="inp" id="pd" rows="5" style="font-family:inherit;font-size:14px">${esc(p.description)}</textarea>
+      <label class="f">輸入說明</label><textarea class="inp" id="pi" rows="2" style="font-family:inherit;font-size:14px">${esc(p.input_desc)}</textarea>
+      <label class="f">輸出說明</label><textarea class="inp" id="po" rows="2" style="font-family:inherit;font-size:14px">${esc(p.output_desc)}</textarea>
+      <label class="f">提示（選填）</label><textarea class="inp" id="ph" rows="2" style="font-family:inherit;font-size:14px">${esc(p.hint||'')}</textarea>
+    </div>
+    <div class="card"><div class="row"><h2 style="margin:0">測試資料</h2><span class="spacer"></span><button class="btn sm" id="addT">＋ 新增測資</button></div>
+      <p class="small muted">勾選「範例」的測資會顯示在題目中；其他為隱藏測資。比對時會忽略行尾空白。</p><div id="tlist"></div></div></div>
+    <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn" onclick="go('t-problems')">取消</button><button class="btn pri" id="saveP">儲存題目</button></div>`;
+  const renderTests=()=>{ $('#tlist').innerHTML=tests.map((t,i)=>`<div class="test-ed"><div class="row" style="margin-bottom:6px"><b class="small">測資 ${i+1}</b><label class="small"><input type="checkbox" data-s="${i}" ${t.sample?'checked':''}> 範例</label><span class="spacer"></span><button class="btn sm danger" data-rm="${i}">移除</button></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px"><textarea class="inp" rows="3" data-in="${i}" placeholder="輸入">${esc(t.in)}</textarea><textarea class="inp" rows="3" data-out="${i}" placeholder="正確輸出">${esc(t.out)}</textarea></div></div>`).join('');
+    $('#tlist').querySelectorAll('[data-in]').forEach(e=>e.oninput=()=>tests[+e.dataset.in].in=e.value);
+    $('#tlist').querySelectorAll('[data-out]').forEach(e=>e.oninput=()=>tests[+e.dataset.out].out=e.value);
+    $('#tlist').querySelectorAll('[data-s]').forEach(e=>e.onchange=()=>tests[+e.dataset.s].sample=e.checked);
+    $('#tlist').querySelectorAll('[data-rm]').forEach(e=>e.onclick=()=>{ tests.splice(+e.dataset.rm,1); renderTests(); }); };
+  renderTests();
+  $('#addT').onclick=()=>{ tests.push({in:'',out:'',sample:false}); renderTests(); };
+  $('#saveP').onclick=async()=>{ const d={id:id||undefined,title:$('#pt').value.trim(),level:+$('#pl').value,sort:+$('#ps').value||1,description:$('#pd').value.trim(),input_desc:$('#pi').value.trim(),output_desc:$('#po').value.trim(),hint:$('#ph').value.trim(),tag:$('#ptag').checked?'contest':'',loose:$('#ploose').checked,tests:tests.filter(t=>t.in.trim()!==''||t.out.trim()!=='')};
+    if(!d.title){ toast('請輸入題目名稱'); return; } if(!d.tests.length){ toast('至少需要一組測試資料'); return; }
+    try{ await API.saveProblem(d); PROBLEMS=await API.listProblems(); toast('已儲存'); go('t-problems'); }catch(err){ toast(err.message); } };
+}
+
+/* =========================================================
+   設定：修改密碼
+   ========================================================= */
+function viewSettings(main){
+  main.innerHTML=`<h1>設定</h1><p class="sub">${esc(ME.name)}（${esc(ME.username)}）</p><div class="card" style="max-width:420px"><h2>修改密碼</h2><form id="pf">
+    <label class="f">目前密碼</label><input class="inp" type="password" id="o" required><label class="f">新密碼（至少 4 字元）</label><input class="inp" type="password" id="n1" required minlength="4">
+    <label class="f">再輸入一次新密碼</label><input class="inp" type="password" id="n2" required><button class="btn pri" style="margin-top:14px">更新密碼</button></form></div>`;
+  $('#pf').onsubmit=async(e)=>{ e.preventDefault(); if($('#n1').value!==$('#n2').value){ toast('兩次輸入的新密碼不同'); return; }
+    try{ await API.changePassword($('#o').value,$('#n1').value); ME.must_change=false; toast('密碼已更新'); e.target.reset(); }catch(err){ toast(err.message); } };
+  if(ME.role==='teacher'){
+    const box=document.createElement('div'); box.className='card'; box.style.cssText='max-width:560px;margin-top:16px';
+    const m=SETTINGS.solution_mode||'always';
+    box.innerHTML=`<h2>💡 一鍵解答開放設定</h2><p class="small muted" style="margin-top:0">教師帳號隨時可以使用一鍵解答。學生查看解答時會被記錄在「學習歷程」中。</p>
+      ${[['off','不開放學生使用'],['after_ac','學生「通過該題」之後才能看解答（適合看看更精簡的寫法）'],['always','學生隨時可以看解答']].map(([v,t])=>`<label style="display:block;margin:6px 0"><input type="radio" name="solm" value="${v}" ${m===v?'checked':''}> ${t}</label>`).join('')}
+      <button class="btn pri" id="saveSolm" style="margin-top:8px">儲存設定</button>`;
+    main.appendChild(box);
+    $('#saveSolm').onclick=async()=>{ const v=main.querySelector('input[name=solm]:checked').value; try{ await API.saveSettings({solution_mode:v}); SETTINGS.solution_mode=v; toast('已儲存'); }catch(err){ toast(err.message); } };
+  }
+}
+
+/* =========================================================
+   競賽資訊與參考資源
+   ========================================================= */
+async function viewInfo(main){
+  if(!PROBLEMS.length) PROBLEMS=await API.listProblems();
+  const cnt=LV.map(l=>`<li>${lvChip(l)} ${LEVELS[l].desc}：${PROBLEMS.filter(p=>p.level===l).length} 題</li>`).join('');
+  main.innerHTML=`<h1>競賽資訊</h1><p class="sub">了解比賽怎麼進行，再用本站的題目做好賽前準備。</p>
+  <div class="grid g2">
+    <div class="card"><h2>📋 比賽重點（以 114 學年度屏東縣資訊科技組選訓為例）</h2>
+      <ul style="margin:0;padding-left:20px">
+        <li>每隊 <b>3 名</b>學生，國小組、國中組分開比賽。</li>
+        <li>使用「資訊科技競賽模擬平台」單機離線版測驗，國小組、國中組題目<b>各一題</b>，時間 <b>60 分鐘</b>，可以提早交卷。</li>
+        <li>成績為隊伍 3 人分數合計。</li>
+        <li>同分時依序比較：① <b>程式積木數量較少</b>的隊伍優先；② <b>程式完成時間較短</b>的隊伍優先；仍同分則加考邏輯思維筆試。</li>
+      </ul>
+      <p class="small muted" style="margin-bottom:0">實際規則以當年度主辦單位公告的實施計畫為準。</p></div>
+    <div class="card"><h2>💡 在本站怎麼練習</h2>
+      <ul style="margin:0;padding-left:20px">
+        <li>題目分成五個難度：<ul style="padding-left:18px;margin:4px 0">${cnt}</ul></li>
+        <li>標有 <span class="tag-c">🏆 競賽題型</span> 的 ${PROBLEMS.filter(p=>p.tag==='contest').length} 題改寫自 bDesigner 平台收錄的歷屆競賽練習題，可在題目列表中只看這些題目。</li>
+        <li>卡關時可以先看「提示」；老師開放的話，也可以用「💡 一鍵解答」看參考積木，再自己重做一次。</li>
+        <li>提交後會顯示<b>使用的積木數量</b>：通過後試著精簡程式，用更少的積木完成，這也是比賽的同分比較標準。</li>
+        <li>看懂題目的「輸入說明」和「輸出說明」，輸出格式（空白、換行、全形半形）要完全一樣才會通過。</li>
+      </ul></div>
+    <div class="card"><h2>🔗 參考資源</h2>
+      <ul style="margin:0;padding-left:20px">
+        <li><a href="https://bdesigner.star-kids.info/blockly2/index.php" target="_blank" rel="noopener">bDesigner 資訊競賽練習網站</a>（Scratch／Blockly 歷屆題目）</li>
+        <li><a href="https://padlet.com/ptcedu/padlet-qmgv9u1f0t3een56" target="_blank" rel="noopener">資訊科技競賽 Padlet（滿州國中）</a>：比賽規則、競賽練習題、基本輸入輸出、if/else、迴圈、字串與陣列練習</li>
+      </ul></div>
+    <div class="card"><h2>🧩 常用積木小抄</h2>
+      <ul style="margin:0;padding-left:20px">
+        <li><b>讀入一個數字</b>：依序讀下一個用空白或換行分開的資料（也能讀文字）。</li>
+        <li><b>讀入一行文字</b>：讀整行；<b>讀入一行數字成為清單</b>：把一行數字變成清單。</li>
+        <li><b>輸出</b>會換行；<b>輸出（不換行）</b>可把多個資料印在同一行。輸出清單時會自動用空白分隔。</li>
+        <li><b>整數除以</b>：只取商的整數部分；<b>取餘數</b>：判斷整除、奇偶數、取個位數都靠它。</li>
+      </ul></div>
+  </div>`;
+}
+
+/* ---------- 啟動 ---------- */
+async function ensureProblems(){
+  if(!ME||ME.role!=='teacher'||API.mode!=='supabase') return;
+  const list=await API.listProblems(); if(list.length) return;
+  toast('第一次使用：正在匯入內建題庫…');
+  try{ const r=await API.importDefaults(); PROBLEMS=await API.listProblems(); toast(`已匯入 ${r.added} 題`); route(); }catch(e){ toast('題庫匯入失敗：'+e.message); }
+}
+(async function init(){
+  API=await detectAPI();
+  try{ ME=await API.me(); if(ME) SETTINGS=await API.getSettings(); }catch(e){ ME=null; if(API.mode==='supabase') setTimeout(()=>toast(e.message),300); }
+  route();
+  ensureProblems();
+})();
+</script>
+</body>
+</html>
