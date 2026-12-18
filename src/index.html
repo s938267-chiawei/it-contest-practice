@@ -130,7 +130,11 @@ a.cchip:hover{background:color-mix(in srgb,var(--c) 20%,#fff)}
 .cprobs{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .cprobs a{font-size:12.5px;padding:2px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none}
 .cprobs a.ac{background:#e3f4ea;border-color:#bfe3cf}
-@media(max-width:860px){.csec{grid-template-columns:1fr}}
+.cstepper{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.cstepper button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:13.5px;color:var(--ink2)}
+.cstepper button.past{background:#eef6f1;border-color:#cfe6d8;color:#2f7a52}
+.cstepper button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+@media(max-width:860px){.csec{grid-template-columns:1fr}.grid.g2{grid-template-columns:1fr!important}}
 
 /* practice */
 .prac{display:grid;grid-template-columns:minmax(320px,400px) 1fr;height:calc(100vh - 58px)}
@@ -226,11 +230,11 @@ const LV = [1,2,3,4,5];
 const LV_COLOR = {1:'var(--l1)',2:'var(--l2)',3:'var(--l3)',4:'var(--l4)',5:'var(--l5)'};
 const tagChip = (p) => p.tag==='contest' ? '<span class="tag-c" title="參考歷屆資訊科技競賽題型">🏆 競賽題型</span>' : '';
 const CONCEPTS_DATA = /*__CONCEPTS__*/{defs:[],map:{}};
-const CDEFS = CONCEPTS_DATA.defs; const CDEF = Object.fromEntries(CDEFS.map((c,i)=>[c.id,{...c,idx:i+1}]));
-const conceptsOf = (p) => (p.concepts || CONCEPTS_DATA.map[p.title] || []).filter(id=>CDEF[id]);
+const CDEFS = CONCEPTS_DATA.defs; CDEFS.forEach((c,i)=>c.idx=i+1); const CDEF = Object.fromEntries(CDEFS.map((c,i)=>[c.id,{...c,idx:i+1}]));
+const conceptsOf = (p) => (p.concepts || CONCEPTS_DATA.map[p.title] || []).filter(id=>CDEF[id]).sort((a,b)=>CDEF[a].idx-CDEF[b].idx);
 const BASIC_C = ['io','var'];
 const conceptChip = (id, link=true) => { const c=CDEF[id]; if(!c) return ''; const inner=`${c.icon} ${esc(c.name)}`;
-  return link?`<a class="cchip" style="--c:${c.color}" href="#concepts-${c.idx}" title="${esc(c.what)}" onclick="event.stopPropagation()">${inner}</a>`:`<span class="cchip" style="--c:${c.color}" title="${esc(c.what)}">${inner}</span>`; };
+  return link?`<a class="cchip" style="--c:${c.color}" href="#concept-${c.idx}" title="${esc(c.what)}" onclick="event.stopPropagation()">${inner}</a>`:`<span class="cchip" style="--c:${c.color}" title="${esc(c.what)}">${inner}</span>`; };
 const STATUS_TEXT = {AC:'通過',WA:'答案錯誤',TLE:'執行超時',RE:'執行錯誤'};
 
 /* ---------- 小工具 ---------- */
@@ -518,7 +522,7 @@ const sameOut=(a,b,loose)=>loose?String(a??'').replace(/\s/g,'')===String(b??'')
 let cleanup=null, LAST_ROUTE='', RETURN_TO='';
 function go(r){ if(location.hash==='#'+r) route(); else location.hash=r; }
 function homeRoute(){ return !ME?'problems':(ME.role==='teacher'?'t-overview':'problems'); }
-const GUEST_OK=['login','problems','problem','info','concepts'];
+const GUEST_OK=['login','problems','problem','info','concepts','concept'];
 window.addEventListener('hashchange',route);
 
 async function route(){
@@ -539,7 +543,8 @@ async function route(){
     if(name==='history') return viewHistory(main);
     if(name==='settings') return viewSettings(main);
     if(name==='info') return viewInfo(main);
-    if(name==='concepts') return viewConcepts(main,id);
+    if(name==='concepts') return viewConcepts(main);
+    if(name==='concept'&&id) return viewConcept(main,id);
     if(T){
       if(name==='t-overview') return viewOverview(main);
       if(name==='t-matrix') return viewMatrix(main);
@@ -555,13 +560,13 @@ async function route(){
 
 function renderHeader(r){
   const menu=$('#menu'), who=$('#who');
-  if(!ME){ const b=r.replace(/-\d+$/,''); menu.innerHTML=[['problems','題目'],['concepts','程式概念'],['info','競賽資訊']].map(([k,t])=>`<a href="#${k}" class="${b===k||(k==='problems'&&b==='problem')?'on':''}">${t}</a>`).join('');
+  if(!ME){ const b=r.replace(/-\d+$/,''); menu.innerHTML=[['problems','題目'],['concepts','程式概念'],['info','競賽資訊']].map(([k,t])=>`<a href="#${k}" class="${b===k||(k==='problems'&&b==='problem')||(k==='concepts'&&b==='concept')?'on':''}">${t}</a>`).join('');
     who.innerHTML=(r==='login'?'':'<button class="btn-light" onclick="go(\'login\')">登入</button>'); return; }
   const items = ME.role==='teacher'
     ? [['t-overview','班級總覽'],['t-matrix','學習矩陣'],['t-stats','題目統計'],['t-students','學生帳號'],['t-problems','題目管理'],['problems','題庫練習'],['concepts','程式概念'],['info','競賽資訊']]
     : [['problems','題目練習'],['concepts','程式概念'],['history','我的學習紀錄'],['info','競賽資訊']];
   const base=r.replace(/-\d+$/,'');
-  menu.innerHTML=items.map(([k,t])=>`<a href="#${k}" class="${base===k||(k==='t-overview'&&base==='t-student')||(k==='t-problems'&&base==='t-edit')||(k==='problems'&&base==='problem')?'on':''}">${t}</a>`).join('');
+  menu.innerHTML=items.map(([k,t])=>`<a href="#${k}" class="${base===k||(k==='t-overview'&&base==='t-student')||(k==='t-problems'&&base==='t-edit')||(k==='problems'&&base==='problem')||(k==='concepts'&&base==='concept')?'on':''}">${t}</a>`).join('');
   who.innerHTML=`<span class="role">${ME.role==='teacher'?'教師':'學生'}</span><span class="nm">${esc(ME.name)}</span>
     <button class="btn-light" onclick="go('settings')">設定</button><button class="btn-light" onclick="doLogout()">登出</button>`;
 }
@@ -796,42 +801,125 @@ function conceptMasteryHTML(sm){
 /* =========================================================
    程式概念
    ========================================================= */
-async function viewConcepts(main, focus){
-  if(!PROBLEMS.length) PROBLEMS=await API.listProblems();
+const CLV = {1:{name:'入門',desc:'先學會讓程式讀資料、存資料、算數學'},2:{name:'基礎',desc:'讓程式會判斷：依照條件走不同的路'},3:{name:'進階',desc:'讓程式會重複：迴圈與常見的迴圈技巧'},4:{name:'挑戰',desc:'處理更多資料：巢狀迴圈、字串、清單與排序'}};
+const cdoneKey=()=>'oj_cdone_'+(ME?ME.username:'guest');
+function cDone(){ try{ return JSON.parse(localStorage.getItem(cdoneKey())||'[]'); }catch(e){ return []; } }
+function cMarkDone(id){ const d=cDone(); if(!d.includes(id)){ d.push(id); try{ localStorage.setItem(cdoneKey(),JSON.stringify(d)); }catch(e){} } }
+function renderRO(div, blocks, scale=0.8){
+  const ws=Blockly.inject(div,injectOpts({readOnly:true,scrollbars:true,move:{scrollbars:true,drag:true,wheel:false},zoom:{startScale:scale,controls:false,wheel:false}}));
+  Blockly.serialization.workspaces.load(JSON.parse(JSON.stringify(blocks)),ws);
+  const bb=ws.getBlocksBoundingBox(); div.style.height=Math.min(420,Math.max(110,(bb.bottom-bb.top)*scale+44))+'px'; Blockly.svgResize(ws); scrollToTop(ws); return ws;
+}
+const ioBox=(inp,out,l1='範例輸入',l2='輸出')=>`<div class="io2"><div><div class="lab">${l1}</div><pre>${esc(inp)||'<span class="muted">（不需要輸入）</span>'}</pre></div><div style="border-left:1px solid var(--line)"><div class="lab">${l2}</div><pre>${esc(out)}</pre></div></div>`;
+
+/* 概念列表：依難易度由簡單到難 */
+async function viewConcepts(main){
+  const done=cDone();
+  main.innerHTML=`<div class="row" style="align-items:flex-end;margin-bottom:16px"><div><h1>程式設計基本概念</h1>
+      <p class="sub" style="margin:0">由簡單到難共 ${CDEFS.length} 個概念。每個概念都會一步一步帶你認識積木，最後再自己動手做一題小練習。建議照順序學！</p></div>
+      <span class="spacer"></span><div class="card" style="padding:10px 18px"><span class="muted small">已完成</span> <b style="font-size:22px">${CDEFS.filter(c=>done.includes(c.id)).length}</b> <span class="muted">/ ${CDEFS.length} 個概念</span></div></div>
+    ${!ME?'<div class="card small" style="margin-bottom:16px;background:#fff8e6;border-color:#f2dfa8">不用登入也可以學習和做練習；完成紀錄會存在這台電腦的瀏覽器裡。</div>':''}
+    ${[1,2,3,4].map(l=>{ const cs=CDEFS.filter(c=>c.level===l); if(!cs.length) return '';
+      return `<section class="lv-section"><div class="lv-head">${lvChip(l)}<h2>${CLV[l].name}</h2><span class="muted small">${CLV[l].desc}</span></div>
+      <div class="plist">${cs.map(c=>{ const ok=done.includes(c.id);
+        return `<div class="pcard ${ok?'ac':''}" onclick="go('concept-${c.idx}')" style="align-items:flex-start"><div class="st" style="${ok?'':`background:color-mix(in srgb,${c.color} 14%,#fff);color:${c.color}`}">${ok?'✓':c.idx}</div>
+          <div style="min-width:0"><div class="tt">${c.icon} ${esc(c.name)}</div><div class="meta" style="margin-top:3px">${esc(c.what.split('。')[0])}。</div>
+          <div class="meta" style="margin-top:6px">${ok?'<b style="color:var(--ok)">已完成</b>':`${c.steps.length} 個步驟 ＋ 動手做`}</div></div></div>`; }).join('')}</div></section>`; }).join('')}`;
+}
+
+/* 單一概念：一步一步教學 ＋ 動手做 */
+const CSTAGE={};
+async function viewConcept(main, idx){
+  const c=CDEFS[idx-1]; if(!c){ go('concepts'); return; }
+  if(!PROBLEMS.length) PROBLEMS=await API.listProblems().catch(()=>[]);
   const subs=ME?await API.submissions().catch(()=>[]):[]; const sm=statusMap(subs);
-  const plist=sortedProblems();
-  main.innerHTML=`<div class="row" style="align-items:flex-end;margin-bottom:14px"><div><h1>程式設計基本概念</h1>
-      <p class="sub" style="margin:0">寫程式就像堆積木：先學會這 ${CDEFS.length} 個基本概念，再把它們組合起來，就能解出競賽題目。每個概念都附上範例積木和用到它的題目。</p></div>
-      <span class="spacer"></span><select class="inp" id="cmode" style="width:auto;padding:6px 8px" title="範例積木的樣式"><option value="blockly" ${OJ_MODE==='blockly'?'selected':''}>Blockly 模式</option><option value="scratch" ${OJ_MODE==='scratch'?'selected':''}>Scratch 模式</option></select></div>
-    <div class="card" style="margin-bottom:18px"><div class="small muted" style="margin-bottom:8px">建議學習順序（點一下跳到說明）：</div><div class="cnav">${CDEFS.map(c=>conceptChip(c.id)).join('')}</div></div>
-    ${CDEFS.map((c,i)=>{ const ps=plist.filter(p=>conceptsOf(p).includes(c.id)); const d=ps.filter(p=>sm[p.id]?.ac).length;
-      const first=ps.slice(0,14);
-      return `<section class="card csec" id="c-${i+1}" style="--c:${c.color}"><div>
-        <h2><span style="font-size:26px">${c.icon}</span><span class="small muted" style="font-weight:600">概念 ${i+1}</span> ${esc(c.name)}</h2>
-        <p style="margin:6px 0">${esc(c.what)}</p>
-        <div class="like">💬 ${esc(c.like)}</div>
-        <b class="small">重點</b><ul>${c.points.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-        <div class="small muted">🧩 相關積木：${esc(c.blocks)}</div>
-        <div class="row" style="margin-top:12px;gap:8px"><b class="small">用到這個概念的題目：${ps.length} 題</b>${ME&&ps.length?`<span class="small muted">（你已通過 ${d} 題）</span>`:''}<span class="spacer"></span>
-          ${ps.length?`<button class="btn sm" data-cfilter="${c.id}">在題目列表只看這些 ›</button>`:''}</div>
-        <div class="cprobs">${first.map(p=>`<a href="#problem-${p.id}" class="${sm[p.id]?.ac?'ac':''}" title="${esc(LEVELS[p.level]?.name||'')}">${sm[p.id]?.ac?'✓ ':''}${esc(p.title)}</a>`).join('')}${ps.length>first.length?`<span class="small muted" style="align-self:center">…還有 ${ps.length-first.length} 題</span>`:''}</div>
-      </div>
-      <div><div class="small muted" style="margin-bottom:6px">範例程式（可以拖曳畫面查看，但不能修改）</div>
-        <div class="cex"><div class="wsx" id="cws-${i}"></div>
-          <div class="io2"><div><div class="lab">範例輸入</div><pre>${esc(c.example.input)}</pre></div><div style="border-left:1px solid var(--line)"><div class="lab">輸出</div><pre>${esc(c.example.output)}</pre></div></div></div></div>
-      </section>`; }).join('')}`;
-  main.querySelectorAll('[data-cfilter]').forEach(b=>b.onclick=()=>{ PCONCEPT=b.dataset.cfilter; ONLY_CONTEST=false; PSEARCH=''; go('problems'); });
-  $('#cmode',main).onchange=async(e)=>{ if(cleanup){ await cleanup(); cleanup=null; } setMode(e.target.value); viewConcepts(main, focus); };
-  if(focus){ const el=$('#c-'+focus); if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60); }
-  if(!window.Blockly) { main.querySelectorAll('.wsx').forEach(d=>d.innerHTML='<div class="empty">積木程式庫載入失敗</div>'); return; }
-  setupBlockly();
-  const wss=[];
-  const io=new IntersectionObserver((ents)=>ents.forEach(en=>{ if(!en.isIntersecting) return; io.unobserve(en.target); const i=+en.target.id.slice(4);
-    try{ const ws=Blockly.inject(en.target,injectOpts({readOnly:true,scrollbars:true,move:{scrollbars:true,drag:true,wheel:false},zoom:{startScale:0.78,controls:false,wheel:false}}));
-      Blockly.serialization.workspaces.load(JSON.parse(JSON.stringify(CDEFS[i].example.blocks)),ws);
-      const bb=ws.getBlocksBoundingBox(); const h=Math.min(380,Math.max(120,(bb.bottom-bb.top)*0.78+40)); en.target.style.height=h+'px'; Blockly.svgResize(ws); scrollToTop(ws); wss.push(ws); }catch(e){ en.target.innerHTML='<div class="empty">範例載入失敗</div>'; } }),{rootMargin:'200px'});
-  main.querySelectorAll('.wsx').forEach(d=>io.observe(d));
-  cleanup=async()=>{ io.disconnect(); wss.forEach(w=>{ try{ w.dispose(); }catch(e){} }); };
+  const stages=[{k:'intro',t:'認識'},...c.steps.map((s,i)=>({k:'step',i,t:'步驟 '+(i+1)})),{k:'sum',t:'重點整理'},{k:'ex',t:'✍️ 動手做'}];
+  let cur=Math.min(CSTAGE[c.id]||0,stages.length-1);
+  const next=CDEFS[idx], prev=CDEFS[idx-2];
+  main.innerHTML=`<div class="row" style="margin-bottom:10px"><a href="#concepts">‹ 所有概念</a><span class="spacer"></span>
+      <select class="inp" id="cmode" style="width:auto;padding:5px 8px" title="積木樣式"><option value="blockly" ${OJ_MODE==='blockly'?'selected':''}>Blockly 模式</option><option value="scratch" ${OJ_MODE==='scratch'?'selected':''}>Scratch 模式</option></select></div>
+    <div class="card" style="border-left:5px solid ${c.color};margin-bottom:14px"><div class="row" style="gap:10px">
+      <span style="font-size:34px">${c.icon}</span><div><div class="row" style="gap:8px">${lvChip(c.level)}<span class="small muted">概念 ${idx} / ${CDEFS.length}</span>${cDone().includes(c.id)?'<span class="small" style="color:var(--ok);font-weight:700">✓ 已完成</span>':''}</div>
+      <h1 style="margin:2px 0 0">${esc(c.name)}</h1></div></div>
+      <div class="cstepper" id="cstepper"></div></div>
+    <div id="cstage"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="cPrev">‹ 上一步</button><span class="spacer"></span><button class="btn pri" id="cNext">下一步 ›</button></div>`;
+  $('#cmode',main).onchange=async(e)=>{ if(cleanup){ await cleanup(); cleanup=null; } setMode(e.target.value); viewConcept(main,idx); };
+  let wss=[], exWs=null, exSave=null;
+  const disposeAll=()=>{ if(exSave) exSave(); wss.forEach(w=>{ try{ w.dispose(); }catch(e){} }); wss=[]; exWs=null; exSave=null; };
+  cleanup=async()=>disposeAll();
+  if(window.Blockly) setupBlockly();
+  const relHTML=()=>{ const ps=sortedProblems().filter(p=>conceptsOf(p).includes(c.id)); const first=ps.slice(0,16);
+    return `<div class="row" style="margin-top:14px;gap:8px"><b class="small">題庫裡用到「${esc(c.name)}」的題目：${ps.length} 題</b>${ME&&ps.length?`<span class="small muted">（已通過 ${ps.filter(p=>sm[p.id]?.ac).length} 題）</span>`:''}<span class="spacer"></span>
+      ${ps.length?`<button class="btn sm" id="cFilter">在題目列表只看這些 ›</button>`:''}</div>
+      <div class="cprobs">${first.map(p=>`<a href="#problem-${p.id}" class="${sm[p.id]?.ac?'ac':''}">${sm[p.id]?.ac?'✓ ':''}${esc(p.title)}</a>`).join('')}${ps.length>first.length?`<span class="small muted" style="align-self:center">…還有 ${ps.length-first.length} 題</span>`:''}</div>`; };
+  const show=(n)=>{ disposeAll(); cur=n; CSTAGE[c.id]=n; const st=stages[n]; const box=$('#cstage');
+    $('#cstepper').innerHTML=stages.map((x,i)=>`<button class="${i===cur?'on':''} ${i<cur?'past':''}" data-st="${i}">${x.t}</button>`).join('');
+    $('#cstepper').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>show(+b.dataset.st));
+    $('#cPrev').disabled=n===0;
+    const last=n===stages.length-1; const nb=$('#cNext');
+    nb.textContent=last?(next?`下一個概念：${next.icon} ${next.name} ›`:'回到概念列表 ›'):(stages[n+1].k==='ex'?'開始動手做 ›':'下一步 ›');
+    nb.onclick=()=>last?go(next?`concept-${next.idx}`:'concepts'):show(n+1);
+    if(st.k==='intro'){
+      box.innerHTML=`<div class="card"><h2>這是什麼？</h2><p style="font-size:16px">${esc(c.what)}</p><div class="like" style="background:#faf7f0;border-radius:10px;padding:10px 14px">💬 ${esc(c.like)}</div>
+        <p class="muted" style="margin-bottom:0">接下來有 ${c.steps.length} 個步驟，每一步都會看到一段積木和它執行的結果。看完之後，再自己動手做一題小練習！</p>
+        ${prev?`<p class="small muted" style="margin:10px 0 0">建議先學完上一個概念：<a href="#concept-${prev.idx}">${prev.icon} ${esc(prev.name)}</a></p>`:''}</div>`;
+    } else if(st.k==='step'){ const s=c.steps[st.i];
+      box.innerHTML=`<div class="card csec" style="--c:${c.color}"><div><div class="small muted" style="font-weight:700">步驟 ${st.i+1} / ${c.steps.length}</div><h2 style="margin:4px 0 8px">${esc(s.title)}</h2>
+        <p style="font-size:15.5px;line-height:1.8">${esc(s.text)}</p>
+        <details class="hint"><summary>🔍 想一想</summary><div style="margin-top:6px">看著右邊的積木，從上往下一個一個想：每個積木做完之後，變數裡是什麼？輸出了什麼？再對照下面的「輸出」看看想得對不對。</div></details></div>
+        <div><div class="small muted" style="margin-bottom:6px">積木（可以拖曳畫面查看）</div><div class="cex"><div class="wsx" id="stepWs"></div>${ioBox(s.input,s.output)}</div></div></div>`;
+      if(window.Blockly) wss.push(renderRO($('#stepWs'),s.blocks)); else $('#stepWs').innerHTML='<div class="empty">積木程式庫載入失敗</div>';
+    } else if(st.k==='sum'){
+      box.innerHTML=`<div class="card"><h2>重點整理</h2><ul style="font-size:15.5px;line-height:1.8">${c.points.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+        <div class="small muted">🧩 這個概念會用到的積木：${esc(c.blocks)}</div>${relHTML()}</div>`;
+      const fb=$('#cFilter'); if(fb) fb.onclick=()=>{ PCONCEPT=c.id; ONLY_CONTEST=false; PSEARCH=''; go('problems'); };
+    } else { const ex=c.exercise; const samples=ex.tests.filter(t=>t.sample);
+      box.innerHTML=`<div class="grid g2" style="align-items:start;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr)">
+        <div class="card"><h2>✍️ 動手做</h2><p style="font-size:16px">${esc(ex.task)}</p>
+          ${samples.map((t,i)=>`<div class="sample"><div class="hd">範例 ${i+1}<button class="btn sm" data-csample="${i}">放入輸入區</button></div>${ioBox(t.in,t.out,'輸入','輸出')}</div>`).join('')}
+          <details class="hint"><summary>💡 需要提示嗎？</summary><div style="margin-top:6px">${esc(ex.hint)}</div></details>
+          <p class="small muted">按「檢查答案」會用 ${ex.tests.length} 組資料測試你的積木（含 ${ex.tests.length-samples.length} 組隱藏資料）。</p>
+          <div id="exRes"></div></div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="toolbar" style="border-bottom:1px solid var(--line)"><button class="btn" id="exRun">${OJ_MODE==='scratch'?'🏁':'▶'} 執行</button><button class="btn ok" id="exCheck">✔ 檢查答案</button>
+            <span class="spacer"></span><button class="btn ghost sm" id="exUndo">↶ 復原</button><button class="btn ghost sm danger" id="exClear">清空</button><button class="btn sm" id="exSol" style="border-color:#f2dfa8;background:#fff8e6">💡 看參考答案</button></div>
+          <div id="exWs" style="height:400px"></div>
+          <div class="console"><div><div class="ch">輸入資料</div><textarea id="exIn" spellcheck="false">${esc(samples[0]?.in||'')}</textarea></div><div><div class="ch"><span>執行結果</span><span id="exState"></span></div><pre id="exOut"></pre></div></div>
+        </div></div>`;
+      box.querySelectorAll('[data-csample]').forEach(b=>b.onclick=()=>{ $('#exIn').value=samples[+b.dataset.csample].in; });
+      if(!window.Blockly){ $('#exWs').innerHTML='<div class="empty">積木程式庫載入失敗，請重新整理。</div>'; return; }
+      exWs=Blockly.inject('exWs',injectOpts({toolbox:OJ_MODE==='scratch'?TOOLBOX_SCRATCH:TOOLBOX,trashcan:true,scrollbars:true,move:{scrollbars:true,drag:true,wheel:true},
+        zoom:{controls:true,wheel:false,startScale:0.9,maxScale:2,minScale:0.4},grid:{spacing:24,length:2,colour:OJ_MODE==='scratch'?'#e6e6e6':'#e4dfd3',snap:true}}));
+      wss.push(exWs); const ws=exWs;
+      const dk='oj_cdraft_'+(ME?ME.username:'guest')+'_'+c.id;
+      try{ const d=localStorage.getItem(dk); if(d) Blockly.serialization.workspaces.load(JSON.parse(d),ws); }catch(e){}
+      exSave=()=>{ try{ localStorage.setItem(dk,JSON.stringify(Blockly.serialization.workspaces.save(ws))); }catch(e){} };
+      let t=null; ws.addChangeListener(e=>{ if(e.isUiEvent) return; clearTimeout(t); t=setTimeout(()=>exSave&&exSave(),800); });
+      $('#exUndo').onclick=()=>ws.undo(false);
+      $('#exClear').onclick=async()=>{ if(await confirmBox('清空工作區','確定要刪除所有積木嗎？（可以用「復原」找回）','清空',true)) ws.clear(); };
+      $('#exSol').onclick=async()=>{ if(!await confirmBox('看參考答案','參考答案會取代目前工作區的積木（可以按「復原」找回）。先自己想一想再看會學得更好喔！確定要看嗎？','載入答案')) return;
+        ws.clear(); Blockly.serialization.workspaces.load(JSON.parse(JSON.stringify(ex.solution)),ws); scrollToTop(ws); toast('已載入參考答案，看懂後試著清空自己重做一次！'); };
+      $('#exRun').onclick=async()=>{ const code=genCode(ws); $('#exState').textContent='執行中…'; $('#exOut').className='';
+        const r=await runCode(code,$('#exIn').value); $('#exState').textContent=r.status==='OK'?'執行完成':(r.status==='TLE'?'執行超時':'執行錯誤');
+        $('#exOut').textContent=(r.output||'')+(r.error?(r.output?'\n':'')+'⚠ '+r.error:''); if(r.error) $('#exOut').className='err';
+        if(r.status==='OK'){ const hit=ex.tests.find(x=>norm(x.in)===norm($('#exIn').value)&&x.sample); if(hit) $('#exState').textContent=sameOut(r.output,hit.out,false)?'✓ 與範例輸出相同':'✗ 與範例輸出不同'; } };
+      $('#exCheck').onclick=async()=>{ if(!countBlocks(ws)){ toast('工作區還沒有積木喔'); return; }
+        const code=genCode(ws); $('#exRes').innerHTML='<div class="empty">檢查中…</div>'; const res=[];
+        for(const x of ex.tests){ const r=await runCode(code,x.in,3000); res.push({x,r,ok:r.status==='OK'&&sameOut(r.output,x.out,false)}); }
+        const pass=res.filter(z=>z.ok).length, all=pass===res.length;
+        if(all){ cMarkDone(c.id); }
+        const bad=res.find(z=>!z.ok);
+        $('#exRes').innerHTML=`<div class="res-head ${all?'ok':'bad'}" style="margin-top:8px"><div class="big">${all?'🎉 完成了！':'再試試看'}</div><div>通過 ${pass} / ${res.length} 組測試資料</div></div>
+          ${all?`<p style="margin:6px 0 0">你已經學會「${esc(c.name)}」了！${next?`接著挑戰 <a href="#concept-${next.idx}">${next.icon} ${esc(next.name)}</a>，或`:''}到題庫練習用到這個概念的題目。</p>`
+            :bad.x.sample?`<pre><b>輸入：</b>\n${esc(bad.x.in)}</pre><pre><b>正確輸出：</b>\n${esc(bad.x.out)}</pre><pre><b>你的輸出：</b>\n${esc(bad.r.output)}${bad.r.error?'\n⚠ '+esc(bad.r.error):''}</pre>`
+            :`<p class="small muted" style="margin:6px 0 0">範例都對了，但有隱藏資料沒通過。想一想特別的情況（例如最小或最大的數字），${bad.r.error?'程式出現錯誤：'+esc(bad.r.error):'輸出和正確答案不同'}。</p>`}`;
+        if(all){ const tag=$('#cstepper'); if(tag&&!$('#doneTag')) toast('🎉 完成「'+c.name+'」！'); } };
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  $('#cPrev').onclick=()=>{ if(cur>0) show(cur-1); };
+  show(cur);
 }
 
 function historyBody(subs, user){
