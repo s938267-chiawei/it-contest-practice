@@ -8,7 +8,8 @@ const files = ['blockly_compressed.js', 'blocks_compressed.js', 'javascript_comp
 
 const problems = fs.readFileSync(path.join(root, 'data/problems.json'), 'utf8');
 const blocksJs = fs.readFileSync(path.join(root, 'src/blocks.js'), 'utf8');
-const base = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8').replace('/*__BLOCKS__*/', () => blocksJs);
+const conceptsJson = fs.readFileSync(path.join(root, 'data/concepts.json'), 'utf8');
+const base = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8').replace('/*__BLOCKS__*/', () => blocksJs).replace('/*__CONCEPTS__*/{defs:[],map:{}}', () => conceptsJson);
 // 正式版不把題目（含解答）放進網頁，由 api.php 從受保護的 data 資料夾讀取；示範版沒有伺服器，所以內嵌
 const html = base.replace('/*__PROBLEMS__*/[]', '[]').replace('<!--CONFIG_SCRIPT-->', '');
 // Pages 版：有 config.js（Supabase 設定）時使用雲端後台；沒有時退回瀏覽器儲存
