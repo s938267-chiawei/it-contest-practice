@@ -362,6 +362,9 @@ class ServerAPI{
   getSettings(){ return this.call('settings_get'); }
   importDefaults(){ return this.call('problems_import_defaults'); }
   saveSettings(st){ return this.call('settings_save',st); }
+  conceptProgress(user_id){ return this.call('concept_progress',{user_id}); }
+  conceptRecord(concept,kind,passed){ return this.call('concept_record',{concept,kind,passed}); }
+  conceptSummary(){ return this.call('concept_summary'); }
 }
 
 /* Supabase 後台：所有操作都呼叫資料庫函式 oj_api（見 supabase/setup.sql） */
@@ -436,6 +439,11 @@ class LocalAPI{
   async submit(s){ const u=this.cur(); const r={id:this.d.seq.sub++,user_id:u.id,problem_id:s.problem_id,workspace:s.workspace,code:s.code,passed:s.passed,total:s.total,status:s.status,blocks:s.blocks||0,created_at:nowStr()}; this.d.subs.push(r); this.save(); return {id:r.id}; }
   async submissions(user_id){ const u=this.cur(); const uid=(u.role==='teacher'&&user_id)?user_id:u.id; return this.d.subs.filter(s=>s.user_id===uid).map(({workspace,code,...r})=>r).sort((a,b)=>b.created_at.localeCompare(a.created_at)); }
   async getSubmission(id){ const u=this.cur(); const s=this.d.subs.find(s=>s.id===id); if(!s||(u.role!=='teacher'&&s.user_id!==u.id)) throw new Error('找不到紀錄'); return s; }
+  async conceptProgress(user_id){ const u=this.cur(); const uid=(u.role==='teacher'&&user_id)?user_id:u.id; return (this.d.cprog||[]).filter(r=>r.user_id===uid); }
+  async conceptRecord(concept,kind,passed){ const u=this.cur(); const L=this.d.cprog||(this.d.cprog=[]); let r=L.find(x=>x.user_id===u.id&&x.concept===concept);
+    if(!r){ r={user_id:u.id,concept,attempts:0,passed:false,used_answer:false,first_pass_at:null,updated_at:nowStr()}; L.push(r); }
+    if(kind==='check'){ r.attempts++; if(passed&&!r.passed){ r.passed=true; r.first_pass_at=nowStr(); } } if(kind==='answer') r.used_answer=true; r.updated_at=nowStr(); this.save(); }
+  async conceptSummary(){ this.teacher(); const ids=new Set(this.d.users.filter(u=>u.role==='student').map(u=>u.id)); return (this.d.cprog||[]).filter(r=>ids.has(r.user_id)); }
   async summary(){ this.teacher(); const students=this.d.users.filter(u=>u.role==='student').map(u=>this.pub(u)); return {students, rows:this.d.subs.map(({workspace,code,...r})=>r)}; }
   async listStudents(){ this.teacher(); return this.d.users.filter(u=>u.role==='student').map(u=>this.pub(u)); }
   async createStudents(rows){ this.teacher(); const errs=[]; let n=0;
@@ -616,6 +624,7 @@ async function route(){
     if(T){
       if(name==='t-overview') return viewOverview(main);
       if(name==='t-matrix') return viewMatrix(main);
+      if(name==='t-concepts') return viewTConcepts(main);
       if(name==='t-student'&&id) return viewStudentDetail(main,id);
       if(name==='t-stats') return viewStats(main);
       if(name==='t-students') return viewManageStudents(main);
@@ -631,14 +640,14 @@ function renderHeader(r){
   if(!ME){ const b=r.replace(/-\d+$/,''); menu.innerHTML=[['problems','題目'],['concepts','程式概念'],['info','競賽資訊']].map(([k,t])=>`<a href="#${k}" class="${b===k||(k==='problems'&&b==='problem')||(k==='concepts'&&b==='concept')?'on':''}">${t}</a>`).join('');
     who.innerHTML=(r==='login'?'':'<button class="btn-light" onclick="go(\'login\')">登入</button>'); return; }
   const items = ME.role==='teacher'
-    ? [['t-overview','班級總覽'],['t-matrix','學習矩陣'],['t-stats','題目統計'],['t-students','學生帳號'],['t-problems','題目管理'],['problems','題庫練習'],['concepts','程式概念'],['info','競賽資訊']]
+    ? [['t-overview','班級總覽'],['t-matrix','學習矩陣'],['t-concepts','概念練習'],['t-stats','題目統計'],['t-students','學生帳號'],['t-problems','題目管理'],['problems','題庫練習'],['concepts','程式概念'],['info','競賽資訊']]
     : [['problems','題目練習'],['concepts','程式概念'],['history','我的學習紀錄'],['info','競賽資訊']];
   const base=r.replace(/-\d+$/,'');
   menu.innerHTML=items.map(([k,t])=>`<a href="#${k}" class="${base===k||(k==='t-overview'&&base==='t-student')||(k==='t-problems'&&base==='t-edit')||(k==='problems'&&base==='problem')||(k==='concepts'&&base==='concept')?'on':''}">${t}</a>`).join('');
   who.innerHTML=`<span class="role">${ME.role==='teacher'?'教師':'學生'}</span><span class="nm">${esc(ME.name)}</span>
     <button class="btn-light" onclick="go('settings')">設定</button><button class="btn-light" onclick="doLogout()">登出</button>`;
 }
-async function doLogout(){ if(cleanup){ try{ await cleanup(); }catch(e){} cleanup=null; } await API.logout(); ME=null; PROBLEMS=[]; go('problems'); }
+async function doLogout(){ if(cleanup){ try{ await cleanup(); }catch(e){} cleanup=null; } await API.logout(); ME=null; PROBLEMS=[]; CPROG=null; go('problems'); }
 
 /* =========================================================
    登入
@@ -858,6 +867,15 @@ function activityHTML(subs, days=14){
   return `<div class="act-chart">${cnt.map((n,i)=>`<div class="${n?'':'zero'}" style="height:${n?Math.max(8,n/mx*100):3}%" title="${labels[i]}：${n} 次提交"></div>`).join('')}</div>
     <div class="act-labels">${labels.map((l,i)=>`<span>${i%2?'':l}</span>`).join('')}</div>`;
 }
+function conceptLessonHTML(prog, forTeacher){
+  const by=Object.fromEntries((prog||[]).map(r=>[r.concept,r])); const done=CDEFS.filter(c=>by[c.id]?.passed).length;
+  return `<div class="card" style="margin-bottom:16px"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">程式概念練習</h2><span class="small muted">每個概念最後的「動手做」完成情形</span><span class="spacer"></span><b>${done}</b><span class="muted">/ ${CDEFS.length} 個概念</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px">${CDEFS.map(c=>{ const r=by[c.id];
+      const st=r?.passed?`<b style="color:var(--ok)">✓ 完成</b>`:r?.attempts?`<span style="color:#a35d07">嘗試 ${r.attempts} 次</span>`:r?'<span class="muted">只看過答案</span>':'<span class="muted">未練習</span>';
+      return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid ${r?.passed?'#bfe3cf':'var(--line)'};background:${r?.passed?'#f1faf4':'#fff'};border-radius:10px">
+        <a href="#concept-${c.idx}" style="text-decoration:none;font-size:18px">${c.icon}</a><div style="min-width:0;flex:1"><div style="font-weight:600;font-size:14px">${esc(c.name)}</div>
+        <div class="small">${st}${r?.used_answer?' <span class="tag-c" title="看過參考答案" style="font-weight:500">看過答案</span>':''}${r?.passed&&r.first_pass_at?` <span class="muted">${fmtTime(r.first_pass_at)}</span>`:''}</div></div></div>`; }).join('')}</div></div>`;
+}
 function conceptMasteryHTML(sm){
   const rows=CDEFS.map(c=>{ const ps=PROBLEMS.filter(p=>conceptsOf(p).includes(c.id)); const d=ps.filter(p=>sm[p.id]?.ac).length; return {c,n:ps.length,d}; }).filter(r=>r.n);
   if(!rows.length) return '';
@@ -871,8 +889,24 @@ function conceptMasteryHTML(sm){
    ========================================================= */
 const CLV = {1:{name:'入門',desc:'先學會讓程式讀資料、存資料、算數學'},2:{name:'基礎',desc:'讓程式會判斷：依照條件走不同的路'},3:{name:'進階',desc:'讓程式會重複：迴圈與常見的迴圈技巧'},4:{name:'挑戰',desc:'處理更多資料：巢狀迴圈、字串、清單與排序'}};
 const cdoneKey=()=>'oj_cdone_'+(ME?ME.username:'guest');
-function cDone(){ try{ return JSON.parse(localStorage.getItem(cdoneKey())||'[]'); }catch(e){ return []; } }
-function cMarkDone(id){ const d=cDone(); if(!d.includes(id)){ d.push(id); try{ localStorage.setItem(cdoneKey(),JSON.stringify(d)); }catch(e){} } }
+let CPROG=null, CPROG_USER=null; // 登入後：自己的概念練習紀錄（存在後台）
+function localDone(){ try{ return JSON.parse(localStorage.getItem(cdoneKey())||'[]'); }catch(e){ return []; } }
+async function loadCProg(){
+  if(!ME){ CPROG=null; return; }
+  if(CPROG&&CPROG_USER===ME.id) return;
+  try{ CPROG=await API.conceptProgress(); CPROG_USER=ME.id;
+    // 以前只存在瀏覽器的完成紀錄，補記到後台
+    const miss=localDone().filter(id=>CDEF[id]&&!CPROG.some(r=>r.concept===id&&r.passed));
+    for(const id of miss){ await API.conceptRecord(id,'check',true); }
+    if(miss.length) CPROG=await API.conceptProgress();
+  }catch(e){ CPROG=[]; CPROG_USER=ME.id; }
+}
+function cDone(){ return ME&&CPROG?CPROG.filter(r=>r.passed).map(r=>r.concept):localDone(); }
+async function cRecord(id,kind,passed){
+  if(kind==='check'&&passed){ const d=localDone(); if(!d.includes(id)){ d.push(id); try{ localStorage.setItem(cdoneKey(),JSON.stringify(d)); }catch(e){} } }
+  if(!ME) return;
+  try{ await API.conceptRecord(id,kind,!!passed); CPROG=null; await loadCProg(); }catch(e){ toast('練習紀錄儲存失敗：'+e.message); }
+}
 function renderRO(div, blocks, scale=0.8){
   const ws=Blockly.inject(div,injectOpts({readOnly:true,scrollbars:true,move:{scrollbars:true,drag:true,wheel:false},zoom:{startScale:scale,controls:false,wheel:false}}));
   Blockly.serialization.workspaces.load(JSON.parse(JSON.stringify(blocks)),ws);
@@ -882,11 +916,11 @@ const ioBox=(inp,out,l1='範例輸入',l2='輸出')=>`<div class="io2"><div><div
 
 /* 概念列表：依難易度由簡單到難 */
 async function viewConcepts(main){
-  const done=cDone();
+  await loadCProg(); const done=cDone();
   main.innerHTML=`<div class="row" style="align-items:flex-end;margin-bottom:16px"><div><h1>程式設計基本概念</h1>
       <p class="sub" style="margin:0">由簡單到難共 ${CDEFS.length} 個概念。每個概念都會一步一步帶你認識積木，最後再自己動手做一題小練習。建議照順序學！</p></div>
       <span class="spacer"></span><div class="card" style="padding:10px 18px"><span class="muted small">已完成</span> <b style="font-size:22px">${CDEFS.filter(c=>done.includes(c.id)).length}</b> <span class="muted">/ ${CDEFS.length} 個概念</span></div></div>
-    ${!ME?'<div class="card small" style="margin-bottom:16px;background:#fff8e6;border-color:#f2dfa8">不用登入也可以學習和做練習；完成紀錄會存在這台電腦的瀏覽器裡。</div>':''}
+    ${!ME?'<div class="card small" style="margin-bottom:16px;background:#fff8e6;border-color:#f2dfa8">不用登入也可以學習和做練習，但完成紀錄只會存在這台電腦。<b>登入後</b>練習紀錄會存到雲端，老師也看得到。</div>':''}
     ${[1,2,3,4].map(l=>{ const cs=CDEFS.filter(c=>c.level===l); if(!cs.length) return '';
       return `<section class="lv-section"><div class="lv-head">${lvChip(l)}<h2>${CLV[l].name}</h2><span class="muted small">${CLV[l].desc}</span></div>
       <div class="plist">${cs.map(c=>{ const ok=done.includes(c.id);
@@ -900,7 +934,7 @@ const CSTAGE={};
 async function viewConcept(main, idx){
   const c=CDEFS[idx-1]; if(!c){ go('concepts'); return; }
   if(!PROBLEMS.length) PROBLEMS=await API.listProblems().catch(()=>[]);
-  const subs=ME?await API.submissions().catch(()=>[]):[]; const sm=statusMap(subs);
+  const subs=ME?await API.submissions().catch(()=>[]):[]; const sm=statusMap(subs); await loadCProg();
   const stages=[{k:'intro',t:'認識'},...c.steps.map((s,i)=>({k:'step',i,t:'步驟 '+(i+1)})),{k:'sum',t:'重點整理'},{k:'ex',t:'✍️ 動手做'}];
   let cur=Math.min(CSTAGE[c.id]||0,stages.length-1);
   const next=CDEFS[idx], prev=CDEFS[idx-2];
@@ -966,8 +1000,8 @@ async function viewConcept(main, idx){
       let t=null; ws.addChangeListener(e=>{ if(e.isUiEvent) return; clearTimeout(t); t=setTimeout(()=>exSave&&exSave(),800); });
       $('#exUndo').onclick=()=>ws.undo(false);
       $('#exClear').onclick=async()=>{ if(await confirmBox('清空工作區','確定要刪除所有積木嗎？（可以用「復原」找回）','清空',true)) ws.clear(); };
-      $('#exSol').onclick=async()=>{ if(!await confirmBox('看參考答案','參考答案會取代目前工作區的積木（可以按「復原」找回）。先自己想一想再看會學得更好喔！確定要看嗎？','載入答案')) return;
-        ws.clear(); Blockly.serialization.workspaces.load(JSON.parse(JSON.stringify(ex.solution)),ws); scrollToTop(ws); toast('已載入參考答案，看懂後試著清空自己重做一次！'); };
+      $('#exSol').onclick=async()=>{ if(!await confirmBox('看參考答案',(ME&&ME.role==='student'?'老師會看到你看過這個概念的參考答案。':'')+'參考答案會取代目前工作區的積木（可以按「復原」找回）。先自己想一想再看會學得更好喔！確定要看嗎？','載入答案')) return;
+        ws.clear(); Blockly.serialization.workspaces.load(JSON.parse(JSON.stringify(ex.solution)),ws); scrollToTop(ws); toast('已載入參考答案，看懂後試著清空自己重做一次！'); cRecord(c.id,'answer'); };
       $('#exRun').onclick=async()=>{ const code=genCode(ws); $('#exState').textContent='執行中…'; $('#exOut').className='';
         const r=await runCode(code,$('#exIn').value); $('#exState').textContent=r.status==='OK'?'執行完成':(r.status==='TLE'?'執行超時':'執行錯誤');
         $('#exOut').textContent=(r.output||'')+(r.error?(r.output?'\n':'')+'⚠ '+r.error:''); if(r.error) $('#exOut').className='err';
@@ -976,7 +1010,7 @@ async function viewConcept(main, idx){
         const code=genCode(ws); $('#exRes').innerHTML='<div class="empty">檢查中…</div>'; const res=[];
         for(const x of ex.tests){ const r=await runCode(code,x.in,3000); res.push({x,r,ok:r.status==='OK'&&sameOut(r.output,x.out,false)}); }
         const pass=res.filter(z=>z.ok).length, all=pass===res.length;
-        if(all){ cMarkDone(c.id); }
+        cRecord(c.id,'check',all);
         const bad=res.find(z=>!z.ok);
         $('#exRes').innerHTML=`<div class="res-head ${all?'ok':'bad'}" style="margin-top:8px"><div class="big">${all?'🎉 完成了！':'再試試看'}</div><div>通過 ${pass} / ${res.length} 組測試資料</div></div>
           ${all?`<p style="margin:6px 0 0">你已經學會「${esc(c.name)}」了！${next?`接著挑戰 <a href="#concept-${next.idx}">${next.icon} ${esc(next.name)}</a>，或`:''}到題庫練習用到這個概念的題目。</p>`
@@ -990,7 +1024,7 @@ async function viewConcept(main, idx){
   show(cur);
 }
 
-function historyBody(subs, user){
+function historyBody(subs, user, prog){
   const sm=statusMap(subs); const done=PROBLEMS.filter(p=>sm[p.id]?.ac).length; const pmap=Object.fromEntries(PROBLEMS.map(p=>[p.id,p]));
   const acRate=subs.length?Math.round(subs.filter(s=>s.status==='AC').length/subs.length*100):0;
   return `<div class="grid g4" style="margin-bottom:16px">
@@ -999,6 +1033,7 @@ function historyBody(subs, user){
       <div class="card kpi"><div class="t">提交通過率</div><div class="n">${acRate}%</div></div>
       <div class="card kpi"><div class="t">最近練習</div><div class="n" style="font-size:18px;margin-top:8px">${fmtTime(subs[0]?.created_at)}</div></div></div>
     <div class="grid g4" style="margin-bottom:16px">${levelProgressHTML(sm)}</div>
+    ${prog?conceptLessonHTML(prog):''}
     ${conceptMasteryHTML(sm)}
     <div class="grid g2" style="margin-bottom:16px;align-items:start">
       <div class="card"><h2>最近 14 天練習次數</h2>${activityHTML(subs)}</div>
@@ -1025,8 +1060,8 @@ async function viewSubmission(sid){
   if(vws) vws.dispose();
 }
 async function viewHistory(main){
-  PROBLEMS=await API.listProblems(); const subs=await API.submissions();
-  main.innerHTML=`<h1>我的學習紀錄</h1><p class="sub">看看自己完成了哪些題目，以及每一次的提交結果。</p>${historyBody(subs,ME)}`;
+  PROBLEMS=await API.listProblems(); const subs=await API.submissions(); CPROG=null; await loadCProg();
+  main.innerHTML=`<h1>我的學習紀錄</h1><p class="sub">看看自己完成了哪些題目、學了哪些程式概念，以及每一次的提交結果。</p>${historyBody(subs,ME,CPROG||[])}`;
   bindViewButtons(main);
 }
 
@@ -1046,7 +1081,7 @@ async function loadSummary(){
   return {students, st, by};
 }
 async function viewOverview(main){
-  const {students,st,by}=await loadSummary();
+  const {students,st,by}=await loadSummary(); const cp=await API.conceptSummary().catch(()=>[]);
   const week=Date.now()-7*864e5;
   const active=st.filter(s=>(by[s.id]||[]).some(r=>new Date(r.created_at.replace(' ','T'))>=week)).length;
   const totalSubs=st.reduce((a,s)=>a+(by[s.id]||[]).length,0);
@@ -1058,11 +1093,11 @@ async function viewOverview(main){
       <div class="card kpi"><div class="t">近 7 天有練習</div><div class="n">${active}<span class="muted" style="font-size:16px"> 人</span></div></div>
       <div class="card kpi"><div class="t">總提交次數</div><div class="n">${totalSubs}</div></div>
       <div class="card kpi"><div class="t">平均完成題數</div><div class="n">${avg}<span class="muted" style="font-size:16px"> / ${PROBLEMS.length}</span></div></div></div>
-    ${st.length?`<div class="tbl-wrap"><table class="tbl"><tr><th>帳號</th><th>姓名</th><th>班級</th>${LV.map(l=>`<th>${lvChip(l)}</th>`).join('')}<th class="num">完成</th><th class="num">提交</th><th>最近練習</th><th></th></tr>
+    ${st.length?`<div class="tbl-wrap"><table class="tbl"><tr><th>帳號</th><th>姓名</th><th>班級</th>${LV.map(l=>`<th>${lvChip(l)}</th>`).join('')}<th class="num">完成</th><th class="num" title="程式概念的動手做完成數">概念</th><th class="num">提交</th><th>最近練習</th><th></th></tr>
       ${st.map((s,i)=>{ const subs=by[s.id]||[]; const sm=statusMap(subs); const last=subs.reduce((a,r)=>!a||r.created_at>a?r.created_at:a,null);
         return `<tr><td>${esc(s.username)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.class_name||'—')}</td>
         ${LV.map(l=>{ const ps=PROBLEMS.filter(p=>p.level===l); const d=ps.filter(p=>sm[p.id]?.ac).length; return `<td><div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:60px"><i style="width:${ps.length?d/ps.length*100:0}%;background:${LV_COLOR[l]}"></i></div><span class="small">${d}/${ps.length}</span></div></td>`; }).join('')}
-        <td class="num"><b>${doneCounts[i]}</b></td><td class="num">${subs.length}</td><td class="small">${fmtTime(last)}</td>
+        <td class="num"><b>${doneCounts[i]}</b></td><td class="num">${cp.filter(r=>r.user_id===s.id&&r.passed).length}<span class="muted small">/${CDEFS.length}</span></td><td class="num">${subs.length}</td><td class="small">${fmtTime(last)}</td>
         <td><button class="btn sm" onclick="go('t-student-${s.id}')">學習歷程</button></td></tr>`; }).join('')}</table></div>`
       :`<div class="card empty">目前沒有學生帳號。<br><br><button class="btn pri" onclick="go('t-students')">建立學生帳號</button></div>`}`;
   bindClassSelect(main,()=>viewOverview(main));
@@ -1081,12 +1116,31 @@ async function viewMatrix(main){
   bindClassSelect(main,()=>viewMatrix(main));
 }
 
+async function viewTConcepts(main){
+  const {students,st}=await loadSummary(); const cp=await API.conceptSummary().catch(()=>[]);
+  const by={}; cp.forEach(r=>{ (by[r.user_id]||(by[r.user_id]={}))[r.concept]=r; });
+  const passN=(id)=>st.filter(s=>by[s.id]?.[id]?.passed).length;
+  main.innerHTML=`<div class="row" style="margin-bottom:16px"><div><h1>程式概念練習情形</h1><p class="sub" style="margin:0">學生在「程式概念」每個概念最後的「動手做」練習。綠色 ✓ 為完成；橘色數字為嘗試次數但還沒完成；💡 表示看過參考答案。</p></div><span class="spacer"></span>${classSelect(students)}</div>
+    ${st.length?`<div class="card" style="margin-bottom:16px"><h2>各概念完成人數</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 22px">${CDEFS.map(c=>{ const n=passN(c.id); const pct=st.length?Math.round(n/st.length*100):0;
+        return `<div><div class="row" style="gap:6px;flex-wrap:nowrap;margin-bottom:3px">${conceptChip(c.id)}<span class="spacer"></span><span class="small"><b>${n}</b> / ${st.length} 人</span></div><div class="bar"><i style="width:${pct}%;background:${c.color}"></i></div></div>`; }).join('')}</div></div>
+    <div class="tbl-wrap" style="max-height:calc(100vh - 220px)"><table class="tbl mx"><tr><th class="name" style="z-index:3">學生</th>
+      ${CDEFS.map(c=>`<th class="p" title="${esc(c.name)}" style="border-bottom:3px solid ${c.color}">${c.icon} ${esc(c.name)}</th>`).join('')}<th class="num">完成</th><th>最近練習</th></tr>
+      ${st.map(s=>{ const m=by[s.id]||{}; const last=Object.values(m).reduce((a,r)=>!a||r.updated_at>a?r.updated_at:a,null);
+        return `<tr><td class="name"><a href="#t-student-${s.id}">${esc(s.name)}</a> <span class="small muted">${esc(s.class_name||'')}</span></td>
+        ${CDEFS.map(c=>{ const r=m[c.id]; const ans=r?.used_answer?'<sup title="看過參考答案">💡</sup>':'';
+          return r?.passed?`<td class="c ac" title="${esc(c.name)}：完成（嘗試 ${r.attempts} 次）${r.used_answer?'，看過參考答案':''}">✓${ans}</td>`:r?.attempts?`<td class="c tr" title="${esc(c.name)}：嘗試 ${r.attempts} 次${r.used_answer?'，看過參考答案':''}">${r.attempts}${ans}</td>`:r?`<td class="c" title="只看過參考答案">${ans}</td>`:'<td class="c"></td>'; }).join('')}
+        <td class="num"><b>${CDEFS.filter(c=>m[c.id]?.passed).length}</b></td><td class="small">${fmtTime(last)}</td></tr>`; }).join('')}
+      <tr><td class="name"><b>完成人數</b></td>${CDEFS.map(c=>`<td class="c">${passN(c.id)}</td>`).join('')}<td></td><td></td></tr></table></div>`
+    :'<div class="card empty">目前沒有學生</div>'}`;
+  bindClassSelect(main,()=>viewTConcepts(main));
+}
+
 async function viewStudentDetail(main,uid){
   PROBLEMS=await API.listProblems();
   const students=await API.listStudents(); const s=students.find(x=>x.id===uid); if(!s){ main.innerHTML='<div class="card">找不到學生</div>'; return; }
-  const subs=await API.submissions(uid);
-  main.innerHTML=`<div class="row" style="margin-bottom:16px"><button class="btn sm" onclick="go('t-overview')">‹ 返回</button>
-    <div><h1 style="margin:0">${esc(s.name)} 的學習歷程</h1><div class="muted small">帳號 ${esc(s.username)}　｜　${esc(s.class_name||'未分班')}</div></div></div>${historyBody(subs,s)}`;
+  const subs=await API.submissions(uid); const prog=await API.conceptProgress(uid).catch(()=>[]);
+  main.innerHTML=`<div class="row" style="margin-bottom:16px"><button class="btn sm" onclick="history.length>1?history.back():go('t-overview')">‹ 返回</button>
+    <div><h1 style="margin:0">${esc(s.name)} 的學習歷程</h1><div class="muted small">帳號 ${esc(s.username)}　｜　${esc(s.class_name||'未分班')}</div></div></div>${historyBody(subs,s,prog)}`;
   const views=await API.solutionViews(uid).catch(()=>[]);
   const vb=document.createElement('div'); vb.className='card'; vb.style.marginTop='16px';
   vb.innerHTML=`<h2>💡 查看過的解答（${views.length} 次）</h2>${views.length?`<div style="display:flex;flex-wrap:wrap;gap:6px">${views.map(v=>{ const p=PROBLEMS.find(x=>x.id===v.problem_id); return `<span class="tag-c" style="font-weight:500">${esc(p?p.title:'(已刪除)')}・${fmtTime(v.created_at)}</span>`; }).join('')}</div>`:'<p class="muted small" style="margin:0">沒有查看過一鍵解答。</p>'}`;

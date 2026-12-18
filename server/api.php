@@ -54,6 +54,10 @@ function db(): PDO {
       CREATE TABLE IF NOT EXISTS drafts (
         user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, problem_id INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
         workspace TEXT, updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime')), PRIMARY KEY(user_id, problem_id));
+      CREATE TABLE IF NOT EXISTS concept_progress (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, concept TEXT NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0, passed INTEGER NOT NULL DEFAULT 0, used_answer INTEGER NOT NULL DEFAULT 0,
+        first_pass_at TEXT, updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime')), PRIMARY KEY(user_id, concept));
     ");
     // 舊版資料庫升級：補上新欄位
     $cols = array_column($pdo->query('PRAGMA table_info(problems)')->fetchAll(), 'name');
@@ -99,6 +103,10 @@ function problemRow(array $r, bool $guest = false): array {
     return ['id' => (int)$r['id'], 'level' => (int)$r['level'], 'sort' => (int)$r['sort'], 'title' => $r['title'], 'tag' => $r['tag'],
             'description' => $r['description'], 'input_desc' => $r['input_desc'], 'output_desc' => $r['output_desc'],
             'hint' => $r['hint'], 'loose' => (bool)$r['loose'], 'has_solution' => $r['solution'] !== '', 'tests' => $tests];
+}
+function conceptRow(array $r): array {
+    return ['user_id' => (int)$r['user_id'], 'concept' => $r['concept'], 'attempts' => (int)$r['attempts'], 'passed' => (bool)$r['passed'],
+        'used_answer' => (bool)$r['used_answer'], 'first_pass_at' => $r['first_pass_at'], 'updated_at' => $r['updated_at']];
 }
 function subRow(array $r): array {
     foreach (['id', 'user_id', 'problem_id', 'passed', 'total', 'blocks'] as $k) if (isset($r[$k])) $r[$k] = (int)$r[$k];
@@ -252,6 +260,26 @@ case 'submission_get':
     $st = $pdo->prepare('SELECT * FROM submissions WHERE id=?'); $st->execute([(int)arg('id')]); $s = $st->fetch();
     if (!$s || ($u['role'] !== 'teacher' && (int)$s['user_id'] !== (int)$u['id'])) fail('找不到紀錄', 404);
     out(subRow($s));
+
+case 'concept_progress':
+    $u = need_user();
+    $uid = ($u['role'] === 'teacher' && arg('user_id')) ? (int)arg('user_id') : (int)$u['id'];
+    $st = $pdo->prepare('SELECT * FROM concept_progress WHERE user_id=?'); $st->execute([$uid]);
+    out(array_map('conceptRow', $st->fetchAll()));
+
+case 'concept_record':
+    $u = need_user();
+    $c = (string)arg('concept', ''); if (!preg_match('/^[a-z]{1,20}$/', $c)) fail('概念代碼不正確');
+    $check = arg('kind') === 'check'; $pass = $check && arg('passed') ? 1 : 0;
+    $pdo->prepare("INSERT INTO concept_progress(user_id,concept,attempts,passed,used_answer,first_pass_at,updated_at) VALUES(?,?,?,?,?,CASE WHEN ? THEN datetime('now','localtime') END,datetime('now','localtime'))
+      ON CONFLICT(user_id,concept) DO UPDATE SET attempts=attempts+excluded.attempts, passed=MAX(passed,excluded.passed), used_answer=MAX(used_answer,excluded.used_answer),
+      first_pass_at=COALESCE(first_pass_at,excluded.first_pass_at), updated_at=excluded.updated_at")
+        ->execute([$u['id'], $c, $check ? 1 : 0, $pass, arg('kind') === 'answer' ? 1 : 0, $pass]);
+    out();
+
+case 'concept_summary':
+    need_teacher();
+    out(array_map('conceptRow', $pdo->query("SELECT c.* FROM concept_progress c JOIN users u ON u.id=c.user_id WHERE u.role='student'")->fetchAll()));
 
 case 'summary':
     need_teacher();
