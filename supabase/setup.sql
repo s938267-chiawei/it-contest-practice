@@ -67,6 +67,16 @@ create table if not exists public.oj_solution_views (
   problem_id bigint not null references public.oj_problems(id) on delete cascade,
   created_at timestamptz not null default now()
 );
+create table if not exists public.oj_concept_progress (
+  user_id bigint not null references public.oj_users(id) on delete cascade,
+  concept text not null,
+  attempts int not null default 0,
+  passed boolean not null default false,
+  used_answer boolean not null default false,
+  first_pass_at timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, concept)
+);
 
 -- 不讓網頁直接存取資料表（只能透過 oj_api）
 alter table public.oj_users enable row level security;
@@ -76,8 +86,9 @@ alter table public.oj_submissions enable row level security;
 alter table public.oj_drafts enable row level security;
 alter table public.oj_settings enable row level security;
 alter table public.oj_solution_views enable row level security;
+alter table public.oj_concept_progress enable row level security;
 revoke all on public.oj_users, public.oj_sessions, public.oj_problems, public.oj_submissions,
-  public.oj_drafts, public.oj_settings, public.oj_solution_views from anon, authenticated;
+  public.oj_drafts, public.oj_settings, public.oj_solution_views, public.oj_concept_progress from anon, authenticated;
 
 -- 預設教師帳號
 insert into public.oj_users(username, password_hash, name, role, must_change)
@@ -230,6 +241,27 @@ begin
     return oj_ok(to_jsonb(v_txt));
   end if;
 
+  if p_action = 'concept_progress' then
+    v_id := case when me.role = 'teacher' and (d->>'user_id') is not null then (d->>'user_id')::bigint else me.id end;
+    return oj_ok(coalesce((select jsonb_agg(jsonb_build_object('user_id', c.user_id, 'concept', c.concept, 'attempts', c.attempts, 'passed', c.passed,
+      'used_answer', c.used_answer, 'first_pass_at', c.first_pass_at, 'updated_at', c.updated_at)) from public.oj_concept_progress c where c.user_id = v_id), '[]'::jsonb));
+  end if;
+
+  if p_action = 'concept_record' then
+    v_txt := coalesce(d->>'concept','');
+    if v_txt !~ '^[a-z]{1,20}$' then return oj_err('概念代碼不正確'); end if;
+    insert into public.oj_concept_progress as c (user_id, concept, attempts, passed, used_answer, first_pass_at, updated_at)
+    values (me.id, v_txt, case when d->>'kind' = 'check' then 1 else 0 end, coalesce((d->>'passed')::boolean, false) and d->>'kind' = 'check',
+            d->>'kind' = 'answer', case when coalesce((d->>'passed')::boolean, false) and d->>'kind' = 'check' then now() end, now())
+    on conflict (user_id, concept) do update set
+      attempts = c.attempts + excluded.attempts,
+      passed = c.passed or excluded.passed,
+      used_answer = c.used_answer or excluded.used_answer,
+      first_pass_at = coalesce(c.first_pass_at, excluded.first_pass_at),
+      updated_at = now();
+    return oj_ok();
+  end if;
+
   -- ---------- 以下僅限教師 ----------
   if me.role <> 'teacher' then return oj_err('權限不足'); end if;
 
@@ -294,6 +326,12 @@ begin
     return oj_ok(jsonb_build_object(
       'students', coalesce((select jsonb_agg(oj_pub_user(u)) from public.oj_users u where u.role = 'student'), '[]'::jsonb),
       'rows', coalesce((select jsonb_agg(oj_sub_row(s)) from public.oj_submissions s join public.oj_users u on u.id = s.user_id where u.role = 'student'), '[]'::jsonb)));
+  end if;
+
+  if p_action = 'concept_summary' then
+    return oj_ok(coalesce((select jsonb_agg(jsonb_build_object('user_id', c.user_id, 'concept', c.concept, 'attempts', c.attempts, 'passed', c.passed,
+      'used_answer', c.used_answer, 'first_pass_at', c.first_pass_at, 'updated_at', c.updated_at))
+      from public.oj_concept_progress c join public.oj_users u on u.id = c.user_id where u.role = 'student'), '[]'::jsonb));
   end if;
 
   if p_action = 'students' then
